@@ -1,0 +1,26 @@
+# Sistema / OS
+.DS_Store
+Thumbs.db
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+scratch/
+
+# Build e caches de deploy
+node_modules/
+.vercel
+.netlify
+dist/
+
+# Segurança / dados locais sensíveis
+upload/
+*.csv
+.env
+.env.*
