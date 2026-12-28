@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel S&OP 2027 — Metas Comerciais · Apex Industrial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .mf-red { background-color: #c8102e; }
+    .mf-red-text { color: #c8102e; }
+    .mf-red-border { border-color: #c8102e; }
+    .tab-btn.active {
+      border-bottom: 3px solid #c8102e;
+      color: #c8102e;
+      font-weight: 700;
+    }
+    .cushion-btn.active {
+      background-color: #c8102e;
+      color: #ffffff;
+      border-color: #c8102e;
+      box-shadow: 0 2px 8px rgba(200, 16, 46, 0.28);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-[#c8102e] sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#c8102e] flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0">
+          MF
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Apex Industrial — Planejamento Comercial &amp; S&amp;OP 2027</h1>
+            <span id="dataSourceBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              Base V1 Validada (Aguardando CSVs V2)
+            </span>
+          </div>
+          <p id="headerSubtitle" class="text-xs text-slate-300 mt-0.5">
+            Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + D-PLAN
+          </p>
+        </div>
+      </div>
+
+      <!-- Cushion Controls & Quick Export -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 bg-slate-800/90 p-2 rounded-xl border border-slate-700">
+          <span class="text-xs font-semibold text-slate-300 px-2 uppercase tracking-wider">Colchão:</span>
+          <button data-cushion="0" class="cushion-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-700 transition">
+            0% (Base)
+          </button>
+          <button data-cushion="10" class="cushion-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-700 transition">
+            +10%
+          </button>
+          <button data-cushion="12" class="cushion-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-700 transition">
+            +12%
+          </button>
+          <button data-cushion="15" class="cushion-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-700 transition">
+            +15%
+          </button>
+          <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-slate-700">
+            <label for="customCushion" class="text-xs text-slate-400">Manual:</label>
+            <input id="customCushion" type="number" min="-20" max="50" step="1" value="15"
+              class="w-16 px-2 py-1 text-xs font-bold text-center rounded-md bg-slate-900 border border-slate-600 text-white focus:outline-none focus:border-[#c8102e]" />
+            <span class="text-xs text-slate-400">%</span>
+          </div>
+        </div>
+        <button onclick="exportCSV()" title="Exportar CSV completo com metas mensais, trimestrais, totais por produto, regra de divisão e colchão ativo"
+          class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span>Exportar CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Alert Banner for CSV Import -->
+  <div id="csvBanner" class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-sm text-amber-950">
+        <span class="mt-0.5 text-amber-600 font-bold text-base">⚠</span>
+        <div>
+          <strong class="font-semibold">Os 3 CSVs anexados no chat chegaram vazios:</strong>
+          os números abaixo estão rodando sobre a <strong>Linha de Base V1 validada</strong> (R$ 36.827.000 / 340 un.).
+          Carregue os seus 3 arquivos <code class="bg-amber-100 px-1 rounded text-xs">MAPA DE VENDAS</code> diretamente aqui no navegador para aplicar os novos números imediatamente.
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('import')" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+          Importar meus 3 CSVs agora
+        </button>
+        <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
+          Exportar CSV (.csv)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="kpiGrid">
+      <!-- Populated dynamically -->
+    </section>
+
+    <!-- Distribution Model & Rule Controls Strip -->
+    <section class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <label for="splitModelSelect" class="font-bold text-slate-800 uppercase tracking-wide">Modelo de Divisão:</label>
+        <select id="splitModelSelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:outline-none focus:border-[#c8102e]">
+          <option value="hybrid_70_30">Híbrido 70/30 (70% Carteira · 30% Igualitário)</option>
+          <option value="mixed_60_25_15">Misto (60% Carteira · 25% Senioridade · 15% Igualitário)</option>
+        </select>
+        <button id="btnJumpSeniority" type="button" onclick="switchTab('auditoria')"
+          class="hidden px-2.5 py-1.5 rounded-lg bg-red-50 text-[#c8102e] border border-red-200 font-semibold hover:bg-red-100 transition">
+          Ajustar Pesos de Senioridade →
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+        <span>Colchão: <strong class="text-slate-700">Todas as 5 linhas + Piso D-PLAN</strong></span>
+        <span>·</span>
+        <span>Arredondamento: <strong class="text-slate-700">Hamilton (Maiores Restos)</strong></span>
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+          Exportar CSV (Metas + Regra + Colchão)
+        </button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="border-b border-slate-200 flex gap-2 sm:gap-6 overflow-x-auto">
+      <button data-tab="resumo" class="tab-btn active pb-3 px-2 text-sm whitespace-nowrap transition">
+        1. Resumo &amp; Trimestres (Q1–Q4)
+      </button>
+      <button data-tab="mensal" class="tab-btn pb-3 px-2 text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        2. Mensal &amp; Compensação no Quarter
+      </button>
+      <button data-tab="auditoria" class="tab-btn pb-3 px-2 text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        3. Pesos, Senioridade &amp; Comparativo
+      </button>
+      <button data-tab="import" class="tab-btn pb-3 px-2 text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        4. Importar CSVs / Editar Base 2027
+      </button>
+      <button data-tab="gerencial" class="tab-btn pb-3 px-2 text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        5. Resumo Gerencial
+      </button>
+    </nav>
+
+    <!-- TAB 1: RESUMO & TRIMESTRES -->
+    <section id="tab-resumo" class="space-y-6">
+      <!-- Visual Bar Comparison -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Faturamento Anual por Vendedor (Base 0% vs. Colchão Atual)</h2>
+              <p class="text-xs text-slate-500">Comparação direta entre a meta do financeiro e o alvo comercial selecionado</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-300 inline-block"></span>Base 0%</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#c8102e] inline-block"></span>Meta Atual</span>
+            </div>
+          </div>
+          <div id="sellerBars" class="space-y-3.5"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 mb-1">Curva Trimestral Consolidada</h2>
+            <p class="text-xs text-slate-500 mb-4">Distribuição do faturamento e unidades por Quarter (Q1–Q4)</p>
+            <div id="quarterBars" class="space-y-4"></div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-600 flex justify-between">
+            <span>Indústria Projetada (Tratores):</span>
+            <strong class="text-slate-900">518 un. (todos os territórios)</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Type Consolidated Targets -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Meta Consolidada por Tipo de Produto (Fechamento Q1–Q4 &amp; Anual)</h2>
+            <p class="text-xs text-slate-500">Unidades e faturamento orçado por família de produto — <span class="italic">Colheitadeira/AutoPropelido</span> consolida Colheitadeiras + Plantadeiras</p>
+          </div>
+          <span id="productTypeCushionTag" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            Base 0% vs. Colchão +15%
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Tipo de Produto</th>
+                <th class="py-3 px-3 text-right">Base 0% (Qtd. / R$)</th>
+                <th class="py-3 px-3 text-right">Q1 (Jan–Mar)</th>
+                <th class="py-3 px-3 text-right">Q2 (Abr–Jun)</th>
+                <th class="py-3 px-3 text-right">Q3 (Jul–Set)</th>
+                <th class="py-3 px-3 text-right">Q4 (Out–Dez)</th>
+                <th class="py-3 px-3 text-right">Peso Fat. (%)</th>
+                <th class="py-3 px-4 text-right font-bold text-slate-900">Meta Anual 2027</th>
+              </tr>
+            </thead>
+            <tbody id="productTypeSummaryBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot id="productTypeSummaryFoot" class="bg-slate-900 text-white font-bold tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Seller Annual + Quarterly Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Metas Anuais e Trimestrais por Vendedor (Fechamento Acumulado Q1–Q4)</h2>
+            <p class="text-xs text-slate-500">Valores em R$ e quantidades totais por categoria — clique em um vendedor para abrir o detalhamento mensal</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="activeCushionTag" class="text-xs font-bold px-3 py-1 rounded-full bg-red-50 text-[#c8102e] border border-red-200">
+              Colchão Ativo: +15%
+            </span>
+            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-[#c8102e] text-white text-xs font-semibold transition">
+              Exportar CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Filial / Vendedor</th>
+                <th class="py-3 px-2 text-center">Trat. (Share)</th>
+                <th class="py-3 px-2 text-center">Imp.</th>
+                <th class="py-3 px-2 text-center">Usad.</th>
+                <th class="py-3 px-2 text-center">Plant.</th>
+                <th class="py-3 px-2 text-center">Colh.</th>
+                <th class="py-3 px-3 text-right">Q1 (Jan–Mar)</th>
+                <th class="py-3 px-3 text-right">Q2 (Abr–Jun)</th>
+                <th class="py-3 px-3 text-right">Q3 (Jul–Set)</th>
+                <th class="py-3 px-3 text-right">Q4 (Out–Dez)</th>
+                <th class="py-3 px-4 text-right font-bold text-slate-900">Total Anual</th>
+              </tr>
+            </thead>
+            <tbody id="sellerSummaryBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot id="sellerSummaryFoot" class="bg-slate-900 text-white font-bold tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MENSAL & COMPENSAÇÃO NO QUARTER -->
+    <section id="tab-mensal" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="sellerSelect" class="text-xs font-bold text-slate-700 uppercase">Vendedor / Visão:</label>
+          <select id="sellerSelect" class="px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#c8102e]">
+          </select>
+        </div>
+        <div class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+          <strong>Simulador de Compensação Trimestral:</strong> digite o faturamento <em>Realizado (R$)</em> em qualquer mês na última coluna para ver o saldo acumulado do Quarter atualizar automaticamente.
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 id="monthlyTableTitle" class="text-base font-bold text-slate-900">Desdobramento Mensal e Acumulado por Quarter</h2>
+          <div class="flex items-center gap-3">
+            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              Exportar CSV
+            </button>
+            <button onclick="clearRealizedInputs()" class="text-xs font-semibold text-slate-500 hover:text-[#c8102e] underline">
+              Limpar Realizados
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Período</th>
+                <th class="py-3 px-2 text-center">Tratores</th>
+                <th class="py-3 px-2 text-center">Implementos</th>
+                <th class="py-3 px-2 text-center">Usadas</th>
+                <th class="py-3 px-2 text-center">Plantadeiras</th>
+                <th class="py-3 px-2 text-center">Colheitadeiras</th>
+                <th class="py-3 px-3 text-center">Total Qtd.</th>
+                <th class="py-3 px-4 text-right">Meta Faturamento (R$)</th>
+                <th class="py-3 px-3 text-right">Realizado (R$)</th>
+                <th class="py-3 px-4 text-right">Saldo / Ating.</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDITORIA DE PESOS, SENIORIDADE & COMPARATIVO 10% / 12% / 15% -->
+    <section id="tab-auditoria" class="hidden space-y-6">
+      <!-- Seniority & Seller Weight Configurator -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Parâmetros de Divisão por Vendedor — Carteira &amp; Senioridade Editável</h2>
+            <p class="text-xs text-slate-500">
+              Edite o peso de <strong>Senioridade / Capacidade</strong> de cada vendedor. No modo <strong>Misto (60% Carteira + 25% Senioridade + 15% Igualitário)</strong>, a filial é normalizada automaticamente para 100%.
+            </p>
+          </div>
+          <button onclick="resetSeniorityWeights()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0">
+            Restaurar Senioridade Padrão
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Filial</th>
+                <th class="py-3 px-4">Vendedor</th>
+                <th class="py-3 px-3 text-right">Carteira Tratores</th>
+                <th class="py-3 px-3 text-right">Carteira Imp./Usad.</th>
+                <th class="py-3 px-3 text-center">Senioridade (Editável)</th>
+                <th class="py-3 px-3 text-right">Senior. Norm.</th>
+                <th class="py-3 px-3 text-right">Peso Efetivo Trat.</th>
+                <th class="py-3 px-4 text-right">Peso Efetivo Imp./Usad.</th>
+              </tr>
+            </thead>
+            <tbody id="seniorityEditorBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 0% vs 10% vs 12% vs 15% Comparison -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-900">Comparativo Direto de Cenários: Base (0%) vs. +10% vs. +12% vs. +15%</h2>
+          <p class="text-xs text-slate-500">Impacto consolidado em unidades, faturamento, participação de mercado e atingimento mínimo para fechar o financeiro</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Indicador / Linha</th>
+                <th class="py-3 px-4 text-right">Base Financeiro (0%)</th>
+                <th class="py-3 px-4 text-right">Cenário +10%</th>
+                <th class="py-3 px-4 text-right">Cenário +12%</th>
+                <th class="py-3 px-4 text-right">Cenário +15%</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioCompareBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Branch x Product Audit Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-900">Auditoria de Pesos por Filial e Produto (Colchão Ativo)</h2>
+          <p class="text-xs text-slate-500">Contribuição física e financeira de cada linha dentro do consolidado Apex Industrial 2027</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Filial</th>
+                <th class="py-3 px-4">Produto / Família</th>
+                <th class="py-3 px-3 text-right">Ticket Médio</th>
+                <th class="py-3 px-3 text-center">Base 0% (Qtd.)</th>
+                <th class="py-3 px-3 text-center">Meta Atual (Qtd.)</th>
+                <th class="py-3 px-4 text-right">Faturamento Atual</th>
+                <th class="py-3 px-3 text-right">Peso Qtd. (%)</th>
+                <th class="py-3 px-4 text-right">Peso Fat. (%)</th>
+              </tr>
+            </thead>
+            <tbody id="auditWeightsBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IMPORTAR CSVs / EDITAR BASE 2027 -->
+    <section id="tab-import" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- BR01 Uploader -->
+        <div class="bg-white rounded-xl border-2 border-dashed border-slate-300 hover:border-[#c8102e] p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filial BR-01 (Matriz)</span>
+              <span id="status-BR01" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Base V1</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">BR-01 · Matriz</h3>
+            <p class="text-xs text-slate-500 mt-1">Selecione <code class="text-[11px] bg-slate-100 px-1 rounded">MAPA DE VENDAS - BR-01 - MATRIZ.csv</code></p>
+          </div>
+          <label class="mt-4 block">
+            <input type="file" accept=".csv,.txt" onchange="handleCSVUpload(event, 'BR01')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-[#c8102e] cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- BR02 Uploader -->
+        <div class="bg-white rounded-xl border-2 border-dashed border-slate-300 hover:border-[#c8102e] p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filial BR-02 (Norte)</span>
+              <span id="status-BR02" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Base V1</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">BR-02 · Norte</h3>
+            <p class="text-xs text-slate-500 mt-1">Selecione <code class="text-[11px] bg-slate-100 px-1 rounded">MAPA DE VENDAS - BR-02 - NORTE.csv</code></p>
+          </div>
+          <label class="mt-4 block">
+            <input type="file" accept=".csv,.txt" onchange="handleCSVUpload(event, 'BR02')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-[#c8102e] cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- BR03 Uploader -->
+        <div class="bg-white rounded-xl border-2 border-dashed border-slate-300 hover:border-[#c8102e] p-5 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filial BR-03 (Serra)</span>
+              <span id="status-BR03" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Base V1</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">BR-03 · Serra</h3>
+            <p class="text-xs text-slate-500 mt-1">Selecione <code class="text-[11px] bg-slate-100 px-1 rounded">MAPA DE VENDAS - BR-03 - SERRA.csv</code></p>
+          </div>
+          <label class="mt-4 block">
+            <input type="file" accept=".csv,.txt" onchange="handleCSVUpload(event, 'BR03')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-[#c8102e] cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Import Log -->
+      <div id="importLogBox" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 text-xs font-mono space-y-1"></div>
+
+      <!-- Manual Base Editor -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Editor Direto da Base Orçamentária (0%) — Quantidades Mensais &amp; Ticket Médio</h2>
+            <p class="text-xs text-slate-500">Qualquer alteração aqui ou via importação CSV recalcula imediatamente todos os cenários (10%, 12%, 15%)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="editorBranchSelect" onchange="renderBaseEditor()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300">
+              <option value="BR01">BR-01 — Matriz</option>
+              <option value="BR02">BR-02 — Norte</option>
+              <option value="BR03">BR-03 — Serra</option>
+            </select>
+            <button onclick="resetToV1()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">
+              Restaurar Base V1
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Categoria</th>
+                <th class="py-2.5 px-2 text-right">Ticket Médio (R$)</th>
+                <th class="py-2.5 px-1 text-center">Jan</th>
+                <th class="py-2.5 px-1 text-center">Fev</th>
+                <th class="py-2.5 px-1 text-center">Mar</th>
+                <th class="py-2.5 px-1 text-center">Abr</th>
+                <th class="py-2.5 px-1 text-center">Mai</th>
+                <th class="py-2.5 px-1 text-center">Jun</th>
+                <th class="py-2.5 px-1 text-center">Jul</th>
+                <th class="py-2.5 px-1 text-center">Ago</th>
+                <th class="py-2.5 px-1 text-center">Set</th>
+                <th class="py-2.5 px-1 text-center">Out</th>
+                <th class="py-2.5 px-1 text-center">Nov</th>
+                <th class="py-2.5 px-1 text-center">Dez</th>
+                <th class="py-2.5 px-3 text-right">Soma</th>
+              </tr>
+            </thead>
+            <tbody id="baseEditorBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RESUMO GERENCIAL -->
+    <section id="tab-gerencial" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6 text-sm text-slate-700 leading-relaxed">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Resumo Gerencial — Lógica e Motivo de Cada Cálculo (S&amp;OP 2027)</h2>
+            <p class="text-xs text-slate-500 mt-1">Explicação executiva das regras aplicadas para garantir meta comercial realista, proteção de caixa e rastreabilidade total.</p>
+          </div>
+          <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+            Exportar CSV Completo
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Bloco 1 -->
+          <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">1. Por que aplicamos o Colchão Comercial em todas as linhas?</h3>
+            <p><strong>O motivo:</strong> o orçamento financeiro (Base 0%) é o piso mínimo para pagar a operação e fechar o resultado da empresa. Na prática comercial, existem devoluções (histórico da operação), atrasos de crédito bancário (AF) e negociações que viram de mês. Sem uma margem de segurança, qualquer imprevisto fura o caixa.</p>
+            <p class="text-xs text-slate-600"><strong>Como o cálculo funciona agora:</strong> o percentual de colchão escolhido (+10%, +12%, +15% ou manual) incide sobre <strong>todas as 5 linhas</strong> (Tratores, Implementos, Máquinas Usadas, Plantadeiras e Colheitadeiras). Em <strong>Plantadeiras</strong>, sempre que o colchão estiver ativo (&gt; 0%), o sistema garante no mínimo o volume do plano de abastecimento (6 un.: 3 BR-01 / 2 BR-02 / 1 BR-03). Em <strong>Colheitadeiras</strong>, o colchão também é aplicado e arredondado para unidades inteiras.</p>
+            <ul class="list-disc pl-5 text-xs space-y-1 text-slate-600">
+              <li><strong>+10%:</strong> colchão moderado — menor pressão de Market Share em praças competitivas.</li>
+              <li><strong>+12%:</strong> equilíbrio entre ambição comercial e proteção do orçamento financeiro.</li>
+              <li><strong>+15%:</strong> máxima segurança — garante o orçamento base mesmo se a equipe entregar ~87% a 88% da meta comercial.</li>
+            </ul>
+          </div>
+
+          <!-- Bloco 2 -->
+          <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">2. Como e por que dividimos a meta entre os vendedores?</h3>
+            <p><strong>O motivo:</strong> houve troca de equipe e parte relevante das vendas históricas veio de ex-colaboradores. Dividir apenas pelo passado de cada pessoa distorceria a meta. Por isso, o painel oferece dois modelos objetivos:</p>
+            <ul class="list-disc pl-5 text-xs space-y-1.5 text-slate-600">
+              <li><strong>Híbrido 70/30 (Padrão):</strong> 70% pelo potencial real da carteira no território de cada filial + 30% igualitário na filial. Em <strong>Tratores</strong>, usa a Indústria Projetada 2027 (BR-01: 52,6% Lucas / 47,4% Marina; BR-02: 42,0% Rafael / 58,0% Camila; BR-03: 100% Eduardo). Em <strong>Implementos e Usadas</strong>, usa a divisão calibrada da filial (BR-01: <strong>55,0% Lucas / 45,0% Marina</strong>; BR-02: 43,2% Rafael / 56,8% Camila; BR-03: 100% Eduardo).</li>
+              <li><strong>Misto (60% Carteira + 25% Senioridade + 15% Igualitário):</strong> recomendado quando há diferença de maturidade, tempo de casa ou ramp-up na filial. Combina 60% do peso da carteira existente, 25% do índice editável de senioridade da equipe e 15% dividido igualmente na unidade.</li>
+            </ul>
+          </div>
+
+          <!-- Bloco 3 -->
+          <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">3. Por que cobrança mensal com compensação no Quarter (Q1–Q4)?</h3>
+            <p><strong>O motivo:</strong> o negócio tem sazonalidade forte, com ciclos de demanda e de liberação de crédito do cliente. Cobrar apenas no fechamento anual faz a equipe deixar volume para o segundo semestre; por outro lado, punir definitivamente um atraso de 15 dias na virada do mês desmotiva o vendedor.</p>
+            <p class="text-xs text-slate-600"><strong>Como funciona:</strong> cada vendedor tem meta aberta mês a mês para manter ritmo semanal de prospecção, mas o <strong>fechamento oficial apura o acumulado do trimestre (Q1, Q2, Q3 e Q4)</strong>. Se um faturamento atrasa de janeiro para fevereiro por trâmite bancário, o vendedor recupera dentro do próprio Q1 sem perder a meta do trimestre.</p>
+          </div>
+
+          <!-- Bloco 4 -->
+          <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">4. Proteção do plano de abastecimento e arredondamento exato (Hamilton)</h3>
+            <p><strong>O motivo:</strong> não existe venda de "meio equipamento" ou "0,4 unidade". Quando aplicamos percentuais ou dividimos metas entre filiais e meses, arredondamentos comuns costumam gerar sobras ou perdas de unidades inteiras.</p>
+            <p class="text-xs text-slate-600"><strong>Como funciona:</strong> usamos o <strong>Método de Hamilton (Maiores Restos)</strong>, que distribui as unidades inteiras exatamente nos meses e vendedores com maior fração matemática — garantindo que a soma dos vendedores feche 100% igual à meta da filial e da empresa. Em <strong>Colheitadeiras</strong> (onde a margem orçada costuma ser apertada/zero e o ticket é elevado), as unidades das filiais com dois vendedores ficam alocadas como <em>Cota Compartilhada de Filial</em> para evitar disputa interna e incentivar venda em equipe.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-xs text-slate-400 border-t border-slate-200 flex flex-wrap justify-between gap-2">
+    <span>Apex Industrial · Regional Sul · Planejamento S&amp;OP 2027 · Dados demonstrativos</span>
+    <span>Fórmulas reconciliadas via Método de Hamilton (sem arredondamento residual)</span>
+  </footer>
+
+<script>
+  const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const CATEGORIES = [
+    { key: 'TRATORES', label: 'Tratores Novos' },
+    { key: 'IMPLEMENTOS', label: 'Implementos' },
+    { key: 'USADAS', label: 'Máquinas Usadas' },
+    { key: 'PLANTADEIRAS', label: 'Plantadeiras' },
+    { key: 'COLHEITADEIRAS', label: 'Colheitadeiras' }
+  ];
+
+  const PRODUCT_TYPE_GROUPS = [
+    {
+      id: 'TRATOR',
+      label: 'Trator',
+      subtitle: 'Tratores Novos (todos os territórios)',
+      keys: ['TRATORES']
+    },
+    {
+      id: 'IMPLEMENTOS',
+      label: 'Implementos',
+      subtitle: 'Implementos Agrícolas',
+      keys: ['IMPLEMENTOS']
+    },
+    {
+      id: 'COLH_AUTOPROP',
+      label: 'Colheitadeira/AutoPropelido',
+      subtitle: 'Colheitadeiras + Plantadeiras (D-PLAN)',
+      keys: ['COLHEITADEIRAS', 'PLANTADEIRAS']
+    },
+    {
+      id: 'MAQUINAS_USADAS',
+      label: 'Maquinas usadas',
+      subtitle: 'Linha Seminovos & Usadas',
+      keys: ['USADAS']
+    }
+  ];
+
+  const DEFAULT_SENIORITY = {
+    lucas: 55,
+    marina: 45,
+    rafael: 45,
+    camila: 55,
+    eduardo: 100
+  };
+
+  const BRANCH_META = {
+    'BR01': {
+      name: 'BR-01 — Matriz',
+      short: 'BR-01',
+      sellers: [
+        { id: 'lucas', name: 'Lucas Mendes', shareTrat: 0.52649, shareHist: 0.55, seniorityWeight: 55, indProj: 127.2 },
+        { id: 'marina', name: 'Marina Rocha', shareTrat: 0.47351, shareHist: 0.45, seniorityWeight: 45, indProj: 109.3 }
+      ],
+      sharedId: 'cota_BR01',
+      sharedName: 'Cota Filial BR-01 (Compart.)',
+      dplanPlant: { total: 3, monthly: [0,0,0,0,0,0,0,0,1,1,1,0], split: { lucas: [0,0,0,0,0,0,0,0,1,1,0,0], marina: [0,0,0,0,0,0,0,0,0,0,1,0] } }
+    },
+    'BR02': {
+      name: 'BR-02 — Norte',
+      short: 'BR-02',
+      sellers: [
+        { id: 'rafael', name: 'Rafael Costa', shareTrat: 0.42018, shareHist: 0.43228, seniorityWeight: 45, indProj: 66.0 },
+        { id: 'camila', name: 'Camila Nunes', shareTrat: 0.57982, shareHist: 0.56772, seniorityWeight: 55, indProj: 105.0 }
+      ],
+      sharedId: 'cota_BR02',
+      sharedName: 'Cota Filial BR-02 (Compart.)',
+      dplanPlant: { total: 2, monthly: [0,0,0,0,0,0,0,0,1,1,0,0], split: { rafael: [0,0,0,0,0,0,0,0,0,1,0,0], camila: [0,0,0,0,0,0,0,0,1,0,0,0] } }
+    },
+    'BR03': {
+      name: 'BR-03 — Serra',
+      short: 'BR-03',
+      sellers: [
+        { id: 'eduardo', name: 'Eduardo Lima', shareTrat: 1.0, shareHist: 1.0, seniorityWeight: 100, indProj: 110.5 }
+      ],
+      sharedId: null,
+      sharedName: null,
+      dplanPlant: { total: 1, monthly: [0,0,0,0,0,0,0,0,1,0,0,0], split: { eduardo: [0,0,0,0,0,0,0,0,1,0,0,0] } }
+    }
+  };
+
+  // Validated V1 Baseline (Exact Monthly Budget)
+  // Fator de escala dos tickets (somente para demonstração pública do portfólio; use 1 para valores brutos)
+  const DEMO_VALUE_SCALE = 0.8;
+  function getV1Baseline() {
+    const raw = getV1BaselineRaw();
+    Object.values(raw).forEach(b => Object.values(b).forEach(c => { c.tm = Math.round(c.tm * DEMO_VALUE_SCALE / 500) * 500; }));
+    return raw;
+  }
+  function getV1BaselineRaw() {
+    return {
+      'BR01': {
+        TRATORES:       { tm: 207500, m: [1,3,4,6,5,2,1,6,6,5,4,2] },
+        IMPLEMENTOS:    { tm: 12500,  m: [2,5,5,7,5,2,1,5,8,5,4,2] },
+        USADAS:         { tm: 118500, m: [1,2,3,4,4,2,1,5,5,4,3,2] },
+        PLANTADEIRAS:   { tm: 172000, m: [0,0,0,0,0,0,0,0,1,1,0,0] },
+        COLHEITADEIRAS: { tm: 750000, m: [0,0,0,0,0,0,0,1,0,0,0,0] }
+      },
+      'BR02': {
+        TRATORES:       { tm: 222500, m: [1,1,2,5,4,2,1,3,6,4,3,1] },
+        IMPLEMENTOS:    { tm: 18500,  m: [1,3,6,7,8,3,2,7,10,8,4,2] },
+        USADAS:         { tm: 134000, m: [1,2,3,4,3,1,1,3,4,3,3,2] },
+        PLANTADEIRAS:   { tm: 105000, m: [0,0,0,0,0,0,0,0,1,0,0,0] },
+        COLHEITADEIRAS: { tm: 1020000,m: [0,0,1,0,0,0,0,0,0,0,0,0] }
+      },
+      'BR03': {
+        TRATORES:       { tm: 206500, m: [1,1,2,4,4,1,1,3,4,2,1,1] },
+        IMPLEMENTOS:    { tm: 10500,  m: [1,3,4,5,5,2,2,5,8,4,2,2] },
+        USADAS:         { tm: 145000, m: [0,1,1,1,0,1,0,1,1,1,1,1] },
+        PLANTADEIRAS:   { tm: 107000, m: [0,0,0,0,0,0,0,0,1,0,0,0] },
+        COLHEITADEIRAS: { tm: 850000, m: [0,0,1,0,0,0,0,0,0,0,0,0] }
+      }
+    };
+  }
+
+  let baseData = getV1Baseline();
+  let state = {
+    cushion: 15,
+    splitModel: 'hybrid_70_30', // 'hybrid_70_30' | 'mixed_60_25_15'
+    activeTab: 'resumo',
+    selectedSeller: 'lucas',
+    importedBranches: new Set(),
+    realized: {} // key: sellerId_monthIdx -> number
+  };
+
+  // --- Formatting & Math Helpers ---
+  const fmtBRL = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+  const fmtPct = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+  const sumArr = (a) => a.reduce((s, x) => s + x, 0);
+
+  // Banker's rounding
+  function roundHalfEven(n) {
+    const f = Math.floor(n);
+    const diff = n - f;
+    if (Math.abs(diff - 0.5) < 1e-9) {
+      return (f % 2 === 0) ? f : f + 1;
+    }
+    return Math.round(n);
+  }
+
+  // Hamilton (Largest Remainder) integer allocation
+  function hamilton(total, weights) {
+    const wSum = sumArr(weights);
+    if (total <= 0) return weights.map(() => 0);
+    if (wSum <= 0) {
+      const equal = weights.map(() => 1);
+      return hamilton(total, equal);
+    }
+    const raw = weights.map(w => (total * w) / wSum);
+    const floored = raw.map(x => Math.floor(x));
+    let rem = total - sumArr(floored);
+    const order = raw.map((x, i) => ({ i, frac: x - floored[i], w: weights[i] }))
+      .sort((a, b) => (b.frac - a.frac) || (b.w - a.w) || (a.i - b.i));
+    for (let k = 0; k < rem; k++) {
+      floored[order[k].i]++;
+    }
+    return floored;
+  }
+
+  // Compute effective seller shares for a branch & category according to active split model
+  function getEffectiveSellerShares(bCode, catKey) {
+    const sellers = BRANCH_META[bCode].sellers;
+    const n = sellers.length;
+    if (n === 1) return [1.0];
+
+    const carteiraShares = sellers.map(s => (catKey === 'TRATORES') ? s.shareTrat : s.shareHist);
+    const cSum = sumArr(carteiraShares);
+    const normCarteira = cSum > 0 ? carteiraShares.map(v => v / cSum) : sellers.map(() => 1 / n);
+
+    if (state.splitModel === 'hybrid_70_30') {
+      return normCarteira;
+    }
+
+    // Misto: 60% Carteira + 25% Senioridade Normalizada + 15% Igualitário (1/N)
+    const senRaw = sellers.map(s => Math.max(0, Number(s.seniorityWeight) || 0));
+    const senSum = sumArr(senRaw);
+    const normSen = senSum > 0 ? senRaw.map(v => v / senSum) : sellers.map(() => 1 / n);
+    const equalShare = 1 / n;
+
+    const rawMixed = sellers.map((_, idx) =>
+      (0.60 * normCarteira[idx]) + (0.25 * normSen[idx]) + (0.15 * equalShare)
+    );
+    const mSum = sumArr(rawMixed);
+    return mSum > 0 ? rawMixed.map(v => v / mSum) : sellers.map(() => 1 / n);
+  }
+
+  // Allocate 2 sellers across 12 months preserving EXACT monthly sums AND EXACT seller annual totals
+  function allocateTwoSellersMonthly(monthlyBranch, annualA, shareA) {
+    const qtyA = monthlyBranch.map(m => Math.min(m, Math.floor(m * shareA)));
+    let diff = annualA - sumArr(qtyA);
+
+    if (diff > 0) {
+      const candidates = monthlyBranch.map((m, idx) => ({
+        idx,
+        cap: m - qtyA[idx],
+        rem: (m * shareA) - qtyA[idx],
+        m
+      })).filter(c => c.cap > 0)
+        .sort((a, b) => (b.rem - a.rem) || (b.m - a.m) || (a.idx - b.idx));
+      let ptr = 0;
+      while (diff > 0 && candidates.length > 0) {
+        const c = candidates[ptr % candidates.length];
+        if (qtyA[c.idx] < monthlyBranch[c.idx]) {
+          qtyA[c.idx]++;
+          diff--;
+        }
+        ptr++;
+        if (ptr > 200) break;
+      }
+    } else if (diff < 0) {
+      const candidates = monthlyBranch.map((m, idx) => ({
+        idx,
+        rem: (m * shareA) - qtyA[idx],
+        m
+      })).filter(c => qtyA[c.idx] > 0)
+        .sort((a, b) => (a.rem - b.rem) || (a.m - b.m) || (b.idx - a.idx));
+      let ptr = 0;
+      while (diff < 0 && candidates.length > 0) {
+        const c = candidates[ptr % candidates.length];
+        if (qtyA[c.idx] > 0) {
+          qtyA[c.idx]--;
+          diff++;
+        }
+        ptr++;
+        if (ptr > 200) break;
+      }
+    }
+    const qtyB = monthlyBranch.map((m, i) => m - qtyA[i]);
+    return [qtyA, qtyB];
+  }
+
+  // --- Core S&OP Calculation Engine ---
+  function computePlan(cushionPct) {
+    const factor = 1 + (cushionPct / 100);
+    const entities = [];
+    const branchAudit = [];
+
+    const branchTotals = {};
+    let grandQtd = 0, grandFat = 0, grandBaseQtd = 0, grandBaseFat = 0, grandTrat = 0;
+    const grandMonthlyFat = Array(12).fill(0);
+    const grandMonthlyQtd = Array(12).fill(0);
+
+    for (const bCode of ['BR01', 'BR02', 'BR03']) {
+      const meta = BRANCH_META[bCode];
+      const bBase = baseData[bCode];
+
+      const sellerMap = {};
+      for (const s of meta.sellers) {
+        sellerMap[s.id] = {
+          id: s.id,
+          name: s.name,
+          branchCode: bCode,
+          branchShort: meta.short,
+          isShared: false,
+          indProj: s.indProj,
+          cats: {},
+          tm: {},
+          monthlyFat: Array(12).fill(0),
+          monthlyQtd: Array(12).fill(0),
+          annualFat: 0,
+          annualQtd: 0
+        };
+        for (const c of CATEGORIES) {
+          sellerMap[s.id].cats[c.key] = Array(12).fill(0);
+          sellerMap[s.id].tm[c.key] = bBase[c.key].tm;
+        }
+      }
+
+      if (meta.sharedId) {
+        sellerMap[meta.sharedId] = {
+          id: meta.sharedId,
+          name: meta.sharedName,
+          branchCode: bCode,
+          branchShort: meta.short,
+          isShared: true,
+          indProj: 0,
+          cats: {},
+          tm: {},
+          monthlyFat: Array(12).fill(0),
+          monthlyQtd: Array(12).fill(0),
+          annualFat: 0,
+          annualQtd: 0
+        };
+        for (const c of CATEGORIES) {
+          sellerMap[meta.sharedId].cats[c.key] = Array(12).fill(0);
+          sellerMap[meta.sharedId].tm[c.key] = bBase[c.key].tm;
+        }
+      }
+
+      let bQtd = 0, bFat = 0, bBaseQtd = 0, bBaseFat = 0;
+
+      for (const c of CATEGORIES) {
+        const baseM = bBase[c.key].m;
+        const tm = bBase[c.key].tm;
+        const baseSum = sumArr(baseM);
+        bBaseQtd += baseSum;
+        bBaseFat += baseSum * tm;
+
+        let targetAnnual = baseSum;
+        let targetMonthly = [...baseM];
+
+        if (c.key === 'TRATORES' || c.key === 'IMPLEMENTOS' || c.key === 'USADAS' || c.key === 'COLHEITADEIRAS') {
+          targetAnnual = Math.max(0, roundHalfEven(baseSum * factor));
+          targetMonthly = hamilton(targetAnnual, baseM);
+        } else if (c.key === 'PLANTADEIRAS') {
+          const calcCushion = Math.max(0, roundHalfEven(baseSum * factor));
+          if (cushionPct > 0) {
+            targetAnnual = Math.max(calcCushion, meta.dplanPlant.total);
+            if (targetAnnual === meta.dplanPlant.total && baseSum < meta.dplanPlant.total) {
+              targetMonthly = [...meta.dplanPlant.monthly];
+            } else {
+              const weightCurve = sumArr(baseM) > 0 ? baseM : meta.dplanPlant.monthly;
+              targetMonthly = hamilton(targetAnnual, weightCurve);
+            }
+          } else {
+            targetAnnual = calcCushion;
+            targetMonthly = hamilton(targetAnnual, baseM);
+          }
+        }
+
+        bQtd += targetAnnual;
+        bFat += targetAnnual * tm;
+        if (c.key === 'TRATORES') grandTrat += targetAnnual;
+
+        branchAudit.push({
+          branchCode: bCode,
+          branchShort: meta.short,
+          catKey: c.key,
+          catLabel: c.label,
+          tm,
+          baseQtd: baseSum,
+          targetQtd: targetAnnual,
+          targetFat: targetAnnual * tm
+        });
+
+        // Distribute to sellers
+        if (meta.sellers.length === 1) {
+          const sId = meta.sellers[0].id;
+          sellerMap[sId].cats[c.key] = [...targetMonthly];
+        } else {
+          const [s0, s1] = meta.sellers;
+          const [effShare0, effShare1] = getEffectiveSellerShares(bCode, c.key);
+
+          if (c.key === 'COLHEITADEIRAS') {
+            sellerMap[meta.sharedId].cats[c.key] = [...targetMonthly];
+          } else if (c.key === 'PLANTADEIRAS') {
+            if (cushionPct > 0 && targetAnnual === meta.dplanPlant.total && state.splitModel === 'hybrid_70_30') {
+              sellerMap[s0.id].cats[c.key] = [...meta.dplanPlant.split[s0.id]];
+              sellerMap[s1.id].cats[c.key] = [...meta.dplanPlant.split[s1.id]];
+            } else if (targetAnnual === 1 && meta.sharedId) {
+              sellerMap[meta.sharedId].cats[c.key] = [...targetMonthly];
+            } else {
+              const annualSplit = hamilton(targetAnnual, [effShare0, effShare1]);
+              const [m0, m1] = allocateTwoSellersMonthly(targetMonthly, annualSplit[0], effShare0);
+              sellerMap[s0.id].cats[c.key] = m0;
+              sellerMap[s1.id].cats[c.key] = m1;
+            }
+          } else {
+            const annualSplit = hamilton(targetAnnual, [effShare0, effShare1]);
+            const [m0, m1] = allocateTwoSellersMonthly(targetMonthly, annualSplit[0], effShare0);
+            sellerMap[s0.id].cats[c.key] = m0;
+            sellerMap[s1.id].cats[c.key] = m1;
+          }
+        }
+      }
+
+      // Finalize seller financials & quarterly totals
+      for (const key of Object.keys(sellerMap)) {
+        const ent = sellerMap[key];
+        for (let m = 0; m < 12; m++) {
+          let mq = 0, mf = 0;
+          for (const c of CATEGORIES) {
+            const q = ent.cats[c.key][m];
+            mq += q;
+            mf += q * ent.tm[c.key];
+          }
+          ent.monthlyQtd[m] = mq;
+          ent.monthlyFat[m] = mf;
+          grandMonthlyQtd[m] += mq;
+          grandMonthlyFat[m] += mf;
+        }
+        ent.annualQtd = sumArr(ent.monthlyQtd);
+        ent.annualFat = sumArr(ent.monthlyFat);
+        ent.quarters = [0, 1, 2, 3].map(qIdx => ({
+          qtd: sumArr(ent.monthlyQtd.slice(qIdx * 3, qIdx * 3 + 3)),
+          fat: sumArr(ent.monthlyFat.slice(qIdx * 3, qIdx * 3 + 3))
+        }));
+        ent.catTotals = {};
+        for (const c of CATEGORIES) {
+          ent.catTotals[c.key] = sumArr(ent.cats[c.key]);
+        }
+        if (!ent.isShared || ent.annualQtd > 0) {
+          entities.push(ent);
+        }
+      }
+
+      branchTotals[bCode] = { qtd: bQtd, fat: bFat, baseQtd: bBaseQtd, baseFat: bBaseFat };
+      grandQtd += bQtd;
+      grandFat += bFat;
+      grandBaseQtd += bBaseQtd;
+      grandBaseFat += bBaseFat;
+    }
+
+    const grandQuarters = [0, 1, 2, 3].map(qIdx => ({
+      label: `Q${qIdx + 1} (${MONTHS[qIdx * 3]}–${MONTHS[qIdx * 3 + 2]})`,
+      qtd: sumArr(grandMonthlyQtd.slice(qIdx * 3, qIdx * 3 + 3)),
+      fat: sumArr(grandMonthlyFat.slice(qIdx * 3, qIdx * 3 + 3))
+    }));
+
+    return {
+      cushionPct,
+      entities,
+      branchAudit,
+      branchTotals,
+      grandQtd,
+      grandFat,
+      grandBaseQtd,
+      grandBaseFat,
+      grandTrat,
+      grandQuarters,
+      liquidCushionPct: grandBaseFat > 0 ? ((grandFat / grandBaseFat) - 1) * 100 : 0,
+      minAchievementPct: grandFat > 0 ? (grandBaseFat / grandFat) * 100 : 100,
+      marketSharePct: (grandTrat / 518) * 100
+    };
+  }
+
+  // --- Rendering Functions ---
+  function renderAll() {
+    const plan = computePlan(state.cushion);
+    const basePlan = computePlan(0);
+
+    updateHeaderSubtitle();
+    renderKPIs(plan);
+    renderSellerBars(plan, basePlan);
+    renderQuarterBars(plan);
+    renderProductTypeSummary(plan, basePlan);
+    renderSellerSummary(plan);
+    populateSellerDropdown(plan);
+    renderMonthlyTable(plan);
+    renderSeniorityEditor();
+    renderScenarioComparison();
+    renderAuditWeights(plan);
+    renderBaseEditor();
+
+    document.getElementById('activeCushionTag').textContent =
+      `Colchão Ativo: ${state.cushion > 0 ? '+' : ''}${state.cushion}%`;
+    document.getElementById('productTypeCushionTag').textContent =
+      `Base 0% vs. Colchão ${state.cushion > 0 ? '+' : ''}${state.cushion}%`;
+  }
+
+  function updateHeaderSubtitle() {
+    const sub = document.getElementById('headerSubtitle');
+    const jumpBtn = document.getElementById('btnJumpSeniority');
+    if (state.splitModel === 'mixed_60_25_15') {
+      sub.textContent = 'Distribuição Mista (60% Carteira · 25% Senioridade · 15% Igualitário) · Cobrança Mensal com Compensação Trimestral (Q1–Q4)';
+      jumpBtn.classList.remove('hidden');
+    } else {
+      sub.textContent = 'Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + D-PLAN';
+      jumpBtn.classList.add('hidden');
+    }
+  }
+
+  function renderKPIs(plan) {
+    const deltaFat = plan.grandFat - plan.grandBaseFat;
+    const deltaQtd = plan.grandQtd - plan.grandBaseQtd;
+    const cards = [
+      {
+        label: 'Meta Comercial Total',
+        value: fmtBRL(plan.grandFat),
+        sub: `${deltaFat >= 0 ? '+' : ''}${fmtBRL(deltaFat)} vs. Financeiro`,
+        accent: 'border-l-4 border-l-[#c8102e]'
+      },
+      {
+        label: 'Volume Total de Máquinas',
+        value: `${plan.grandQtd} un.`,
+        sub: `Base 0%: ${plan.grandBaseQtd} un. (${deltaQtd >= 0 ? '+' : ''}${deltaQtd} un.)`,
+        accent: 'border-l-4 border-l-slate-800'
+      },
+      {
+        label: 'Colchão Líquido Real',
+        value: `${plan.liquidCushionPct >= 0 ? '+' : ''}${fmtPct(plan.liquidCushionPct, 2)}`,
+        sub: `Acréscimo de ${state.cushion}% nas 5 linhas`,
+        accent: 'border-l-4 border-l-emerald-600'
+      },
+      {
+        label: 'Ating. Mínimo p/ Financeiro',
+        value: fmtPct(plan.minAchievementPct, 2),
+        sub: `Garante ${fmtBRL(plan.grandBaseFat)}`,
+        accent: 'border-l-4 border-l-blue-600'
+      },
+      {
+        label: 'Market Share Tratores',
+        value: fmtPct(plan.marketSharePct, 2),
+        sub: `${plan.grandTrat} tratores / 518 ind. proj.`,
+        accent: 'border-l-4 border-l-amber-500'
+      }
+    ];
+
+    document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+      <div class="bg-white rounded-xl border border-slate-200 ${c.accent} p-4 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">${c.label}</div>
+        <div class="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${c.value}</div>
+        <div class="text-xs text-slate-500 mt-1 tabular-nums">${c.sub}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderSellerBars(plan, basePlan) {
+    const sellers = plan.entities.filter(e => !e.isShared);
+    const maxFat = Math.max(...sellers.map(s => s.annualFat), 1);
+
+    document.getElementById('sellerBars').innerHTML = sellers.map(s => {
+      const bEnt = basePlan.entities.find(x => x.id === s.id);
+      const baseFat = bEnt ? bEnt.annualFat : 0;
+      const wCurr = Math.round((s.annualFat / maxFat) * 100);
+      const wBase = Math.round((baseFat / maxFat) * 100);
+      const diffPct = baseFat > 0 ? ((s.annualFat / baseFat) - 1) * 100 : 0;
+
+      return `
+        <div>
+          <div class="flex justify-between items-baseline text-xs mb-1">
+            <div>
+              <span class="font-bold text-slate-800">${s.name}</span>
+              <span class="text-slate-400 ml-1">(${s.branchShort})</span>
+            </div>
+            <div class="tabular-nums">
+              <span class="text-slate-400 mr-2">${fmtBRL(baseFat)}</span>
+              <span class="font-bold text-slate-900">${fmtBRL(s.annualFat)}</span>
+              <span class="ml-1.5 text-[11px] font-semibold ${diffPct >= 0 ? 'text-emerald-600' : 'text-red-600'}">
+                (${diffPct >= 0 ? '+' : ''}${fmtPct(diffPct, 1)})
+              </span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div class="bg-slate-300 h-2 rounded-full transition-all duration-300" style="width:${wBase}%"></div>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-[#c8102e] h-2.5 rounded-full transition-all duration-300" style="width:${wCurr}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderQuarterBars(plan) {
+    const maxQ = Math.max(...plan.grandQuarters.map(q => q.fat), 1);
+    document.getElementById('quarterBars').innerHTML = plan.grandQuarters.map(q => {
+      const share = plan.grandFat > 0 ? (q.fat / plan.grandFat) * 100 : 0;
+      const w = Math.round((q.fat / maxQ) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-bold text-slate-700">${q.label}</span>
+            <span class="tabular-nums text-slate-800 font-semibold">${q.qtd} un. · ${fmtBRL(q.fat)} <span class="text-slate-400 font-normal">(${fmtPct(share, 1)})</span></span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div class="bg-slate-800 h-3 rounded-full transition-all duration-300" style="width:${w}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderProductTypeSummary(plan, basePlan) {
+    const body = document.getElementById('productTypeSummaryBody');
+
+    function calcGroupStats(targetPlan, keys) {
+      const qStats = [0, 1, 2, 3].map(() => ({ qtd: 0, fat: 0 }));
+      let annQtd = 0;
+      let annFat = 0;
+
+      for (const ent of targetPlan.entities) {
+        for (const k of keys) {
+          for (let qIdx = 0; qIdx < 4; qIdx++) {
+            const slice = ent.cats[k].slice(qIdx * 3, qIdx * 3 + 3);
+            const q = sumArr(slice);
+            const f = q * ent.tm[k];
+            qStats[qIdx].qtd += q;
+            qStats[qIdx].fat += f;
+            annQtd += q;
+            annFat += f;
+          }
+        }
+      }
+      return { qStats, annQtd, annFat };
+    }
+
+    body.innerHTML = PRODUCT_TYPE_GROUPS.map(grp => {
+      const baseStats = calcGroupStats(basePlan, grp.keys);
+      const currStats = calcGroupStats(plan, grp.keys);
+      const weightFat = plan.grandFat > 0 ? (currStats.annFat / plan.grandFat) * 100 : 0;
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4">
+            <div class="font-bold text-slate-900">${grp.label}</div>
+            <div class="text-[11px] text-slate-400">${grp.subtitle}</div>
+          </td>
+          <td class="py-3 px-3 text-right text-slate-500">
+            <div class="font-medium">${fmtBRL(baseStats.annFat)}</div>
+            <div class="text-[10px]">${baseStats.annQtd} un.</div>
+          </td>
+          ${currStats.qStats.map(q => `
+            <td class="py-3 px-3 text-right">
+              <div class="font-semibold text-slate-800">${q.fat > 0 ? fmtBRL(q.fat) : '—'}</div>
+              <div class="text-[10px] text-slate-400">${q.qtd > 0 ? q.qtd + ' un.' : ''}</div>
+            </td>
+          `).join('')}
+          <td class="py-3 px-3 text-right font-semibold text-slate-700">${fmtPct(weightFat, 1)}</td>
+          <td class="py-3 px-4 text-right">
+            <div class="font-extrabold text-slate-900">${fmtBRL(currStats.annFat)}</div>
+            <div class="text-[11px] font-semibold text-[#c8102e]">${currStats.annQtd} un.</div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('productTypeSummaryFoot').innerHTML = `
+      <tr>
+        <td class="py-3.5 px-4">TOTAL CONSOLIDADO POR PRODUTO</td>
+        <td class="py-3.5 px-3 text-right text-slate-300">
+          <div>${fmtBRL(basePlan.grandFat)}</div>
+          <div class="text-[10px] font-normal">${basePlan.grandQtd} un.</div>
+        </td>
+        ${plan.grandQuarters.map(q => `
+          <td class="py-3.5 px-3 text-right">
+            <div>${fmtBRL(q.fat)}</div>
+            <div class="text-[10px] font-normal text-slate-300">${q.qtd} un.</div>
+          </td>
+        `).join('')}
+        <td class="py-3.5 px-3 text-right">100,0%</td>
+        <td class="py-3.5 px-4 text-right">
+          <div class="text-sm">${fmtBRL(plan.grandFat)}</div>
+          <div class="text-[11px] text-amber-300">${plan.grandQtd} un.</div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderSellerSummary(plan) {
+    const body = document.getElementById('sellerSummaryBody');
+    body.innerHTML = plan.entities.map(ent => {
+      const shareStr = (!ent.isShared && ent.indProj > 0)
+        ? `<span class="text-[10px] text-slate-500 block">${fmtPct((ent.catTotals.TRATORES / ent.indProj) * 100, 1)}</span>`
+        : '';
+      const rowCls = ent.isShared
+        ? 'bg-amber-50/60 italic text-slate-600 hover:bg-amber-50 cursor-pointer'
+        : 'hover:bg-slate-50 cursor-pointer';
+      return `
+        <tr class="${rowCls}" onclick="openSellerMonthly('${ent.id}')">
+          <td class="py-3 px-4">
+            <div class="font-bold ${ent.isShared ? 'text-amber-900' : 'text-slate-900'}">${ent.name}</div>
+            <div class="text-[11px] text-slate-400">${ent.branchShort}</div>
+          </td>
+          <td class="py-3 px-2 text-center font-semibold">${ent.catTotals.TRATORES}${shareStr}</td>
+          <td class="py-3 px-2 text-center">${ent.catTotals.IMPLEMENTOS}</td>
+          <td class="py-3 px-2 text-center">${ent.catTotals.USADAS}</td>
+          <td class="py-3 px-2 text-center">${ent.catTotals.PLANTADEIRAS}</td>
+          <td class="py-3 px-2 text-center">${ent.catTotals.COLHEITADEIRAS}</td>
+          ${ent.quarters.map(q => `
+            <td class="py-3 px-3 text-right">
+              <div class="font-semibold text-slate-800">${q.fat > 0 ? fmtBRL(q.fat) : '—'}</div>
+              <div class="text-[10px] text-slate-400">${q.qtd > 0 ? q.qtd + ' un.' : ''}</div>
+            </td>
+          `).join('')}
+          <td class="py-3 px-4 text-right">
+            <div class="font-extrabold text-slate-900">${fmtBRL(ent.annualFat)}</div>
+            <div class="text-[11px] font-semibold text-[#c8102e]">${ent.annualQtd} un.</div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const totImp = plan.entities.reduce((s, e) => s + e.catTotals.IMPLEMENTOS, 0);
+    const totUsa = plan.entities.reduce((s, e) => s + e.catTotals.USADAS, 0);
+    const totPla = plan.entities.reduce((s, e) => s + e.catTotals.PLANTADEIRAS, 0);
+    const totCol = plan.entities.reduce((s, e) => s + e.catTotals.COLHEITADEIRAS, 0);
+
+    document.getElementById('sellerSummaryFoot').innerHTML = `
+      <tr>
+        <td class="py-3.5 px-4">TOTAL CONSOLIDADO</td>
+        <td class="py-3.5 px-2 text-center">${plan.grandTrat}<span class="block text-[10px] font-normal text-slate-300">${fmtPct(plan.marketSharePct, 1)}</span></td>
+        <td class="py-3.5 px-2 text-center">${totImp}</td>
+        <td class="py-3.5 px-2 text-center">${totUsa}</td>
+        <td class="py-3.5 px-2 text-center">${totPla}</td>
+        <td class="py-3.5 px-2 text-center">${totCol}</td>
+        ${plan.grandQuarters.map(q => `
+          <td class="py-3.5 px-3 text-right">
+            <div>${fmtBRL(q.fat)}</div>
+            <div class="text-[10px] font-normal text-slate-300">${q.qtd} un.</div>
+          </td>
+        `).join('')}
+        <td class="py-3.5 px-4 text-right">
+          <div class="text-sm">${fmtBRL(plan.grandFat)}</div>
+          <div class="text-[11px] text-amber-300">${plan.grandQtd} un.</div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function populateSellerDropdown(plan) {
+    const sel = document.getElementById('sellerSelect');
+    const prev = state.selectedSeller;
+    const options = [
+      ...plan.entities.map(e => `<option value="${e.id}">${e.branchShort} — ${e.name}</option>`),
+      `<option value="ALL">CONSOLIDADO — Todas as Filiais (Apex Industrial)</option>`
+    ];
+    sel.innerHTML = options.join('');
+    if ([...plan.entities.map(e => e.id), 'ALL'].includes(prev)) {
+      sel.value = prev;
+    } else {
+      sel.value = plan.entities[0].id;
+      state.selectedSeller = sel.value;
+    }
+  }
+
+  function renderMonthlyTable(plan) {
+    const id = state.selectedSeller;
+    let entity;
+    if (id === 'ALL') {
+      entity = {
+        id: 'ALL',
+        name: 'Consolidado Apex Industrial (Todas as Filiais)',
+        cats: {},
+        monthlyQtd: Array(12).fill(0),
+        monthlyFat: Array(12).fill(0)
+      };
+      for (const c of CATEGORIES) {
+        entity.cats[c.key] = Array(12).fill(0);
+        for (let m = 0; m < 12; m++) {
+          entity.cats[c.key][m] = plan.entities.reduce((s, e) => s + e.cats[c.key][m], 0);
+        }
+      }
+      for (let m = 0; m < 12; m++) {
+        entity.monthlyQtd[m] = plan.entities.reduce((s, e) => s + e.monthlyQtd[m], 0);
+        entity.monthlyFat[m] = plan.entities.reduce((s, e) => s + e.monthlyFat[m], 0);
+      }
+    } else {
+      entity = plan.entities.find(e => e.id === id) || plan.entities[0];
+    }
+
+    document.getElementById('monthlyTableTitle').textContent =
+      `${entity.name} — Metas Mensais & Acumulado Trimestral (Colchão ${state.cushion > 0 ? '+' : ''}${state.cushion}%)`;
+
+    let rows = '';
+    let annRealized = 0;
+    let hasAnyRealized = false;
+
+    for (let q = 0; q < 4; q++) {
+      let qTrat = 0, qImp = 0, qUsa = 0, qPla = 0, qCol = 0, qQtd = 0, qFat = 0, qReal = 0;
+      let qHasReal = false;
+
+      for (let offset = 0; offset < 3; offset++) {
+        const m = q * 3 + offset;
+        const t = entity.cats.TRATORES[m];
+        const im = entity.cats.IMPLEMENTOS[m];
+        const us = entity.cats.USADAS[m];
+        const pl = entity.cats.PLANTADEIRAS[m];
+        const co = entity.cats.COLHEITADEIRAS[m];
+        const mq = entity.monthlyQtd[m];
+        const mf = entity.monthlyFat[m];
+
+        qTrat += t; qImp += im; qUsa += us; qPla += pl; qCol += co; qQtd += mq; qFat += mf;
+
+        const rKey = `${entity.id}_${m}`;
+        const rVal = state.realized[rKey];
+        const hasR = rVal !== undefined && rVal !== '' && !isNaN(Number(rVal));
+        const rNum = hasR ? Number(rVal) : 0;
+        if (hasR) { qReal += rNum; qHasReal = true; annRealized += rNum; hasAnyRealized = true; }
+
+        let saldoHtml = '<span class="text-slate-300">—</span>';
+        if (hasR) {
+          const diff = rNum - mf;
+          const pct = mf > 0 ? (rNum / mf) * 100 : (rNum > 0 ? 100 : 100);
+          saldoHtml = `<span class="font-semibold ${diff >= 0 ? 'text-emerald-600' : 'text-red-600'}">${diff >= 0 ? '+' : ''}${fmtBRL(diff)}</span>
+            <span class="block text-[10px] text-slate-400">${fmtPct(pct, 1)}</span>`;
+        }
+
+        rows += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-medium text-slate-700">${MONTHS[m]} / 2027</td>
+            <td class="py-2.5 px-2 text-center">${t}</td>
+            <td class="py-2.5 px-2 text-center">${im}</td>
+            <td class="py-2.5 px-2 text-center">${us}</td>
+            <td class="py-2.5 px-2 text-center">${pl}</td>
+            <td class="py-2.5 px-2 text-center">${co}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-800">${mq}</td>
+            <td class="py-2.5 px-4 text-right font-semibold text-slate-900">${fmtBRL(mf)}</td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" step="1000" min="0" placeholder="0"
+                value="${hasR ? rNum : ''}"
+                onchange="updateRealized('${entity.id}', ${m}, this.value)"
+                class="w-28 px-2 py-1 text-right text-xs rounded border border-slate-200 focus:border-[#c8102e] focus:outline-none bg-slate-50 focus:bg-white" />
+            </td>
+            <td class="py-2.5 px-4 text-right">${saldoHtml}</td>
+          </tr>
+        `;
+      }
+
+      // Quarter summary row
+      let qSaldoHtml = '<span class="text-slate-400 font-normal">Aguardando</span>';
+      if (qHasReal) {
+        const qDiff = qReal - qFat;
+        const qPct = qFat > 0 ? (qReal / qFat) * 100 : 100;
+        const badgeCls = qDiff >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800';
+        qSaldoHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${qDiff >= 0 ? 'META BATIDA' : 'FALTAM ' + fmtBRL(Math.abs(qDiff))} (${fmtPct(qPct, 1)})</span>`;
+      }
+
+      rows += `
+        <tr class="bg-slate-100/90 font-bold text-slate-900 border-y border-slate-300">
+          <td class="py-2.5 px-4">Fechamento Q${q + 1} (Acumulado)</td>
+          <td class="py-2.5 px-2 text-center">${qTrat}</td>
+          <td class="py-2.5 px-2 text-center">${qImp}</td>
+          <td class="py-2.5 px-2 text-center">${qUsa}</td>
+          <td class="py-2.5 px-2 text-center">${qPla}</td>
+          <td class="py-2.5 px-2 text-center">${qCol}</td>
+          <td class="py-2.5 px-3 text-center">${qQtd}</td>
+          <td class="py-2.5 px-4 text-right">${fmtBRL(qFat)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-700">${qHasReal ? fmtBRL(qReal) : '—'}</td>
+          <td class="py-2.5 px-4 text-right">${qSaldoHtml}</td>
+        </tr>
+      `;
+    }
+
+    // Annual Total Row
+    const annQtd = sumArr(entity.monthlyQtd);
+    const annFat = sumArr(entity.monthlyFat);
+    const annDiff = annRealized - annFat;
+    const annPct = annFat > 0 ? (annRealized / annFat) * 100 : 100;
+
+    rows += `
+      <tr class="bg-slate-900 text-white font-bold">
+        <td class="py-3 px-4">TOTAL ANUAL 2027</td>
+        <td class="py-3 px-2 text-center">${sumArr(entity.cats.TRATORES)}</td>
+        <td class="py-3 px-2 text-center">${sumArr(entity.cats.IMPLEMENTOS)}</td>
+        <td class="py-3 px-2 text-center">${sumArr(entity.cats.USADAS)}</td>
+        <td class="py-3 px-2 text-center">${sumArr(entity.cats.PLANTADEIRAS)}</td>
+        <td class="py-3 px-2 text-center">${sumArr(entity.cats.COLHEITADEIRAS)}</td>
+        <td class="py-3 px-3 text-center">${annQtd}</td>
+        <td class="py-3 px-4 text-right">${fmtBRL(annFat)}</td>
+        <td class="py-3 px-3 text-right">${hasAnyRealized ? fmtBRL(annRealized) : '—'}</td>
+        <td class="py-3 px-4 text-right">${hasAnyRealized ? `${annDiff >= 0 ? '+' : ''}${fmtBRL(annDiff)} (${fmtPct(annPct, 1)})` : '—'}</td>
+      </tr>
+    `;
+
+    document.getElementById('monthlyTableBody').innerHTML = rows;
+  }
+
+  function renderSeniorityEditor() {
+    const body = document.getElementById('seniorityEditorBody');
+    let html = '';
+
+    for (const bCode of ['BR01', 'BR02', 'BR03']) {
+      const meta = BRANCH_META[bCode];
+      const sellers = meta.sellers;
+      const senRaw = sellers.map(s => Math.max(0, Number(s.seniorityWeight) || 0));
+      const senSum = sumArr(senRaw);
+      const effTrat = getEffectiveSellerShares(bCode, 'TRATORES');
+      const effHist = getEffectiveSellerShares(bCode, 'IMPLEMENTOS');
+
+      sellers.forEach((s, idx) => {
+        const normSen = senSum > 0 ? (senRaw[idx] / senSum) * 100 : (100 / sellers.length);
+        html += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-500">${meta.short}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${s.name}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtPct(s.shareTrat * 100, 1)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtPct(s.shareHist * 100, 1)}</td>
+            <td class="py-2 px-3 text-center">
+              <div class="inline-flex items-center gap-1">
+                <input type="number" min="0" max="100" step="1" value="${s.seniorityWeight}"
+                  ${sellers.length === 1 ? 'disabled' : ''}
+                  onchange="updateSeniorityWeight('${bCode}', '${s.id}', this.value)"
+                  class="w-16 px-2 py-1 text-center text-xs font-bold rounded border ${sellers.length === 1 ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white text-slate-900 border-slate-300 focus:border-[#c8102e] focus:outline-none'}" />
+                <span class="text-slate-400">%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtPct(normSen, 1)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-900">${fmtPct(effTrat[idx] * 100, 2)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#c8102e]">${fmtPct(effHist[idx] * 100, 2)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    body.innerHTML = html;
+  }
+
+  function renderScenarioComparison() {
+    const p0 = computePlan(0);
+    const p10 = computePlan(10);
+    const p12 = computePlan(12);
+    const p15 = computePlan(15);
+
+    const catSum = (p, key) => p.entities.reduce((s, e) => s + e.catTotals[key], 0);
+    const rows = [
+      ['Tratores Novos (Qtd. / Share)', `${p0.grandTrat} un. (${fmtPct(p0.marketSharePct, 2)})`, `${p10.grandTrat} un. (${fmtPct(p10.marketSharePct, 2)})`, `${p12.grandTrat} un. (${fmtPct(p12.marketSharePct, 2)})`, `${p15.grandTrat} un. (${fmtPct(p15.marketSharePct, 2)})`],
+      ['Implementos (Qtd.)', `${catSum(p0,'IMPLEMENTOS')} un.`, `${catSum(p10,'IMPLEMENTOS')} un.`, `${catSum(p12,'IMPLEMENTOS')} un.`, `${catSum(p15,'IMPLEMENTOS')} un.`],
+      ['Máquinas Usadas (Qtd.)', `${catSum(p0,'USADAS')} un.`, `${catSum(p10,'USADAS')} un.`, `${catSum(p12,'USADAS')} un.`, `${catSum(p15,'USADAS')} un.`],
+      ['Plantadeiras — Colchão + Piso D-PLAN (Qtd.)', `${catSum(p0,'PLANTADEIRAS')} un.`, `${catSum(p10,'PLANTADEIRAS')} un.`, `${catSum(p12,'PLANTADEIRAS')} un.`, `${catSum(p15,'PLANTADEIRAS')} un.`],
+      ['Colheitadeiras — Colchão Aplicado (Qtd.)', `${catSum(p0,'COLHEITADEIRAS')} un.`, `${catSum(p10,'COLHEITADEIRAS')} un.`, `${catSum(p12,'COLHEITADEIRAS')} un.`, `${catSum(p15,'COLHEITADEIRAS')} un.`],
+      ['TOTAL UNIDADES', `<strong>${p0.grandQtd} un.</strong>`, `<strong>${p10.grandQtd} un.</strong>`, `<strong>${p12.grandQtd} un.</strong>`, `<strong>${p15.grandQtd} un.</strong>`],
+      ['FATURAMENTO ANUAL TOTAL', `<strong>${fmtBRL(p0.grandFat)}</strong>`, `<strong class="text-slate-900">${fmtBRL(p10.grandFat)}</strong>`, `<strong class="text-slate-900">${fmtBRL(p12.grandFat)}</strong>`, `<strong class="text-[#c8102e]">${fmtBRL(p15.grandFat)}</strong>`],
+      ['Colchão Líquido Real', '0,00%', `+${fmtPct(p10.liquidCushionPct, 2)}`, `+${fmtPct(p12.liquidCushionPct, 2)}`, `+${fmtPct(p15.liquidCushionPct, 2)}`],
+      ['Atingimento Mínimo p/ Bater Financeiro', '100,00%', fmtPct(p10.minAchievementPct, 2), fmtPct(p12.minAchievementPct, 2), fmtPct(p15.minAchievementPct, 2)]
+    ];
+
+    document.getElementById('scenarioCompareBody').innerHTML = rows.map((r, i) => `
+      <tr class="${i >= 5 && i <= 6 ? 'bg-slate-50' : 'hover:bg-slate-50'}">
+        <td class="py-2.5 px-4 font-semibold text-slate-800">${r[0]}</td>
+        <td class="py-2.5 px-4 text-right text-slate-600">${r[1]}</td>
+        <td class="py-2.5 px-4 text-right ${state.cushion === 10 ? 'bg-red-50/70 font-bold' : ''}">${r[2]}</td>
+        <td class="py-2.5 px-4 text-right ${state.cushion === 12 ? 'bg-red-50/70 font-bold' : ''}">${r[3]}</td>
+        <td class="py-2.5 px-4 text-right ${state.cushion === 15 ? 'bg-red-50/70 font-bold' : ''}">${r[4]}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAuditWeights(plan) {
+    let html = '';
+    for (const bCode of ['BR01', 'BR02', 'BR03']) {
+      const items = plan.branchAudit.filter(x => x.branchCode === bCode);
+      const bt = plan.branchTotals[bCode];
+      for (const it of items) {
+        const wQtd = plan.grandQtd > 0 ? (it.targetQtd / plan.grandQtd) * 100 : 0;
+        const wFat = plan.grandFat > 0 ? (it.targetFat / plan.grandFat) * 100 : 0;
+        html += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-4 text-slate-500">${it.branchShort}</td>
+            <td class="py-2 px-4 font-medium text-slate-800">${it.catLabel}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${fmtBRL(it.tm)}</td>
+            <td class="py-2 px-3 text-center text-slate-500">${it.baseQtd}</td>
+            <td class="py-2 px-3 text-center font-bold text-slate-900">${it.targetQtd}</td>
+            <td class="py-2 px-4 text-right font-semibold text-slate-900">${fmtBRL(it.targetFat)}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${fmtPct(wQtd, 2)}</td>
+            <td class="py-2 px-4 text-right font-semibold text-slate-800">${fmtPct(wFat, 2)}</td>
+          </tr>
+        `;
+      }
+      const bwQ = plan.grandQtd > 0 ? (bt.qtd / plan.grandQtd) * 100 : 0;
+      const bwF = plan.grandFat > 0 ? (bt.fat / plan.grandFat) * 100 : 0;
+      html += `
+        <tr class="bg-slate-100 font-bold text-slate-900 border-b border-slate-300">
+          <td class="py-2.5 px-4" colspan="3">Subtotal ${BRANCH_META[bCode].name}</td>
+          <td class="py-2.5 px-3 text-center">${bt.baseQtd}</td>
+          <td class="py-2.5 px-3 text-center">${bt.qtd}</td>
+          <td class="py-2.5 px-4 text-right">${fmtBRL(bt.fat)}</td>
+          <td class="py-2.5 px-3 text-right">${fmtPct(bwQ, 2)}</td>
+          <td class="py-2.5 px-4 text-right">${fmtPct(bwF, 2)}</td>
+        </tr>
+      `;
+    }
+    document.getElementById('auditWeightsBody').innerHTML = html;
+  }
+
+  function renderBaseEditor() {
+    const bCode = document.getElementById('editorBranchSelect').value;
+    const bBase = baseData[bCode];
+    document.getElementById('baseEditorBody').innerHTML = CATEGORIES.map(c => {
+      const row = bBase[c.key];
+      const total = sumArr(row.m);
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-semibold text-slate-800">${c.label}</td>
+          <td class="py-2 px-2 text-right">
+            <input type="number" step="500" min="0" value="${row.tm}"
+              onchange="editBaseTM('${bCode}','${c.key}',this.value)"
+              class="w-24 px-1.5 py-1 text-right text-xs rounded border border-slate-200 focus:border-[#c8102e]" />
+          </td>
+          ${row.m.map((v, idx) => `
+            <td class="py-1.5 px-1 text-center">
+              <input type="number" min="0" step="1" value="${v}"
+                onchange="editBaseMonth('${bCode}','${c.key}',${idx},this.value)"
+                class="w-11 px-1 py-1 text-center text-xs rounded border border-slate-200 focus:border-[#c8102e]" />
+            </td>
+          `).join('')}
+          <td class="py-2 px-3 text-right font-bold text-slate-900">${total} un.</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // --- CSV Parser (Brazilian Excel formats: Vertical & Horizontal) ---
+  function parseBRNumber(str) {
+    if (str === null || str === undefined) return NaN;
+    let s = String(str).trim().replace(/R\$/gi, '').replace(/\s+/g, '');
+    if (!s || s === '-' || s === '--') return 0;
+    if (s.includes('.') && s.includes(',')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, '');
+    }
+    const n = Number(s);
+    return isNaN(n) ? NaN : n;
+  }
+
+  function normalizeText(t) {
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  }
+
+  function detectCategory(text) {
+    const t = normalizeText(text);
+    if (!t || t.includes('TOTAL') || t.includes('SUBTOTAL')) return null;
+    if (t.includes('TRATOR')) return 'TRATORES';
+    if (t.includes('IMPLEMENTO')) return 'IMPLEMENTOS';
+    if (t.includes('COLHEITADEIRA') || t.includes('AUTO PROP')) return 'COLHEITADEIRAS';
+    if (t.includes('PLANTADEIRA')) return 'PLANTADEIRAS';
+    if (t.includes('USADA') || t.includes('USADO')) return 'USADAS';
+    return null;
+  }
+
+  function detectMonthIdx(text) {
+    const t = normalizeText(text);
+    const map = [
+      ['JAN', 0], ['FEV', 1], ['MAR', 2], ['ABR', 3], ['MAI', 4], ['JUN', 5],
+      ['JUL', 6], ['AGO', 7], ['SET', 8], ['OUT', 9], ['NOV', 10], ['DEZ', 11]
+    ];
+    for (const [prefix, idx] of map) {
+      if (t === prefix || t.startsWith(prefix + '/') || t.startsWith(prefix + ' ') ||
+          (t.length >= 4 && t.startsWith(prefix) && !t.includes('TOTAL'))) {
+        return idx;
+      }
+    }
+    return -1;
+  }
+
+  function parseBranchCSV(rawText, bCode) {
+    const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (!lines.length) throw new Error('Arquivo vazio.');
+
+    const sample = lines.slice(0, 15).join('\n');
+    const sep = (sample.split(';').length >= sample.split(',').length) ? ';' : ',';
+    const rows = lines.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, '').trim()));
+
+    const parsed = {
+      TRATORES:       { m: Array(12).fill(0), fat: 0, qtd: 0, tm: baseData[bCode].TRATORES.tm },
+      IMPLEMENTOS:    { m: Array(12).fill(0), fat: 0, qtd: 0, tm: baseData[bCode].IMPLEMENTOS.tm },
+      USADAS:         { m: Array(12).fill(0), fat: 0, qtd: 0, tm: baseData[bCode].USADAS.tm },
+      PLANTADEIRAS:   { m: Array(12).fill(0), fat: 0, qtd: 0, tm: baseData[bCode].PLANTADEIRAS.tm },
+      COLHEITADEIRAS: { m: Array(12).fill(0), fat: 0, qtd: 0, tm: baseData[bCode].COLHEITADEIRAS.tm }
+    };
+
+    let horizMonthCols = {};
+    for (let r = 0; r < Math.min(rows.length, 15); r++) {
+      const found = {};
+      rows[r].forEach((cell, cIdx) => {
+        const mIdx = detectMonthIdx(cell);
+        if (mIdx >= 0 && found[mIdx] === undefined) found[mIdx] = cIdx;
+      });
+      if (Object.keys(found).length >= 10) {
+        horizMonthCols = found;
+        break;
+      }
+    }
+
+    let matchedEntries = 0;
+
+    if (Object.keys(horizMonthCols).length >= 10) {
+      for (const r of rows) {
+        const cat = detectCategory(r[0]) || detectCategory(r[1]);
+        if (!cat) continue;
+        const rowVals = [];
+        for (let m = 0; m < 12; m++) {
+          const v = horizMonthCols[m] !== undefined ? parseBRNumber(r[horizMonthCols[m]]) : 0;
+          rowVals.push(isNaN(v) ? 0 : v);
+        }
+        const rowSum = sumArr(rowVals);
+        const normRow = normalizeText(r.slice(0, 3).join(' '));
+        const looksLikeMoney = normRow.includes('FATUR') || normRow.includes('VALOR') || normRow.includes('R$') || rowSum > 2000;
+        if (looksLikeMoney) {
+          parsed[cat].fat += rowSum;
+        } else {
+          parsed[cat].m = rowVals.map(v => Math.round(v));
+          parsed[cat].qtd = sumArr(parsed[cat].m);
+          matchedEntries += parsed[cat].qtd;
+        }
+      }
+    } else {
+      let currentCat = null;
+      let qtyCol = -1, fatCol = -1, tmCol = -1;
+
+      for (const r of rows) {
+        const joined = normalizeText(r.join(' '));
+        const maybeCat = detectCategory(r[0]) || detectCategory(r[1]) || detectCategory(joined);
+
+        if (joined.includes('QUANT') || joined.includes('QTD') || joined.includes('FATUR')) {
+          r.forEach((cell, idx) => {
+            const nc = normalizeText(cell);
+            if (nc.includes('QUANT') || nc === 'QTD' || nc === 'QTDE') qtyCol = idx;
+            if (nc.includes('FATUR') || nc.includes('VENDA') || nc.includes('VALOR TOTAL')) fatCol = idx;
+            if (nc.includes('TICKET') || nc.includes('UNIT') || nc.includes('MEDIO')) tmCol = idx;
+          });
+        }
+
+        if (maybeCat && detectMonthIdx(r[0]) < 0 && detectMonthIdx(r[1]) < 0) {
+          currentCat = maybeCat;
+          continue;
+        }
+
+        const mIdx0 = detectMonthIdx(r[0]);
+        const mIdx1 = detectMonthIdx(r[1]);
+        const mIdx = mIdx0 >= 0 ? mIdx0 : mIdx1;
+        if (currentCat && mIdx >= 0) {
+          const monthCol = mIdx0 >= 0 ? 0 : 1;
+          let qVal = qtyCol >= 0 ? parseBRNumber(r[qtyCol]) : NaN;
+          let fVal = fatCol >= 0 ? parseBRNumber(r[fatCol]) : NaN;
+          let tVal = tmCol >= 0 ? parseBRNumber(r[tmCol]) : NaN;
+
+          if (isNaN(qVal)) {
+            const nums = r.slice(monthCol + 1).map(parseBRNumber).filter(x => !isNaN(x));
+            if (nums.length >= 1) qVal = nums[0];
+            if (nums.length >= 2) {
+              fVal = nums.length >= 3 ? nums[2] : nums[1];
+              if (nums.length >= 3) tVal = nums[1];
+            }
+          }
+
+          if (!isNaN(qVal) && qVal >= 0 && qVal < 1000) {
+            parsed[currentCat].m[mIdx] = Math.round(qVal);
+            parsed[currentCat].qtd += Math.round(qVal);
+            matchedEntries += Math.round(qVal);
+          }
+          if (!isNaN(fVal) && fVal > 0) {
+            parsed[currentCat].fat += fVal;
+          }
+          if (!isNaN(tVal) && tVal > 500) {
+            parsed[currentCat].tm = Math.round(tVal);
+          }
+        }
+      }
+    }
+
+    if (matchedEntries === 0) {
+      throw new Error('Nenhuma linha de mês/categoria reconhecida automaticamente. Verifique o layout ou ajuste diretamente no Editor abaixo.');
+    }
+
+    for (const c of CATEGORIES) {
+      const p = parsed[c.key];
+      if (p.qtd > 0 && p.fat > 0) {
+        p.tm = Math.round(p.fat / p.qtd);
+      }
+      baseData[bCode][c.key] = { tm: p.tm, m: p.m };
+    }
+
+    return parsed;
+  }
+
+  function handleCSVUpload(event, bCode) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const buf = e.target.result;
+        let text = new TextDecoder('utf-8').decode(buf);
+        if (text.includes('\uFFFD')) {
+          text = new TextDecoder('windows-1252').decode(buf);
+        }
+        const res = parseBranchCSV(text, bCode);
+        state.importedBranches.add(bCode);
+
+        const st = document.getElementById(`status-${bCode}`);
+        st.textContent = `CSV Carregado (${file.name.slice(0, 18)}...)`;
+        st.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+
+        const logBox = document.getElementById('importLogBox');
+        logBox.classList.remove('hidden');
+        const summary = CATEGORIES.map(c => `${c.key}: ${res[c.key].qtd} un. (TM ${fmtBRL(res[c.key].tm)})`).join(' | ');
+        logBox.innerHTML += `<div class="text-emerald-400">✓ [${bCode}] ${file.name} importado → ${summary}</div>`;
+
+        updateSourceBadge();
+        document.getElementById('editorBranchSelect').value = bCode;
+        renderAll();
+      } catch (err) {
+        const logBox = document.getElementById('importLogBox');
+        logBox.classList.remove('hidden');
+        logBox.innerHTML += `<div class="text-red-400">✗ [${bCode}] Erro ao ler ${file.name}: ${err.message}</div>`;
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function updateSourceBadge() {
+    const badge = document.getElementById('dataSourceBadge');
+    const banner = document.getElementById('csvBanner');
+    const n = state.importedBranches.size;
+    if (n === 3) {
+      badge.textContent = 'CSVs 2027 Carregados (3/3 Filiais)';
+      badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      banner.classList.add('hidden');
+    } else if (n > 0) {
+      badge.textContent = `Parcial: ${n}/3 CSVs Carregados`;
+      badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40';
+    } else {
+      badge.textContent = 'Base V1 Validada (Aguardando CSVs V2)';
+      badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      banner.classList.remove('hidden');
+    }
+  }
+
+  // --- Interactive Actions ---
+  function setCushion(val) {
+    const n = Number(val);
+    if (isNaN(n)) return;
+    state.cushion = n;
+    document.getElementById('customCushion').value = n;
+    document.querySelectorAll('.cushion-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.cushion) === n);
+    });
+    renderAll();
+  }
+
+  function updateSeniorityWeight(bCode, sellerId, val) {
+    const n = Math.max(0, Number(val) || 0);
+    const seller = BRANCH_META[bCode].sellers.find(s => s.id === sellerId);
+    if (seller) {
+      seller.seniorityWeight = n;
+      renderAll();
+    }
+  }
+
+  function resetSeniorityWeights() {
+    for (const bCode of ['BR01', 'BR02', 'BR03']) {
+      for (const s of BRANCH_META[bCode].sellers) {
+        s.seniorityWeight = DEFAULT_SENIORITY[s.id];
+      }
+    }
+    renderAll();
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const isAct = b.dataset.tab === tabName;
+      b.classList.toggle('active', isAct);
+      b.classList.toggle('text-slate-500', !isAct);
+    });
+    ['resumo', 'mensal', 'auditoria', 'import', 'gerencial'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+    });
+  }
+
+  function openSellerMonthly(id) {
+    state.selectedSeller = id;
+    switchTab('mensal');
+    renderAll();
+  }
+
+  function updateRealized(entityId, monthIdx, val) {
+    state.realized[`${entityId}_${monthIdx}`] = val;
+    renderMonthlyTable(computePlan(state.cushion));
+  }
+
+  function clearRealizedInputs() {
+    state.realized = {};
+    renderMonthlyTable(computePlan(state.cushion));
+  }
+
+  function editBaseTM(bCode, catKey, val) {
+    const n = Math.max(0, Number(val) || 0);
+    baseData[bCode][catKey].tm = n;
+    renderAll();
+  }
+
+  function editBaseMonth(bCode, catKey, mIdx, val) {
+    const n = Math.max(0, Math.round(Number(val) || 0));
+    baseData[bCode][catKey].m[mIdx] = n;
+    renderAll();
+  }
+
+  function resetToV1() {
+    baseData = getV1Baseline();
+    state.importedBranches.clear();
+    ['BR01', 'BR02', 'BR03'].forEach(b => {
+      const st = document.getElementById(`status-${b}`);
+      st.textContent = 'Base V1';
+      st.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+    });
+    const logBox = document.getElementById('importLogBox');
+    logBox.innerHTML = '';
+    logBox.classList.add('hidden');
+    updateSourceBadge();
+    renderAll();
+  }
+
+  function exportCSV() {
+    const plan = computePlan(state.cushion);
+    const isMixed = state.splitModel === 'mixed_60_25_15';
+    const modelCode = isMixed ? 'Misto_60_25_15' : 'Hibrido_70_30';
+    const modelDesc = isMixed
+      ? 'Misto (60% Carteira + 25% Senioridade + 15% Igualitario)'
+      : 'Hibrido 70/30 (70% Carteira + 30% Igualitario)';
+    const cushionDesc = `${state.cushion >= 0 ? '+' : ''}${state.cushion}%`;
+
+    const lines = [
+      ['# PARAMETROS DO CENARIO EXPORTADO'].join(';'),
+      ['Regra_Divisao', modelDesc].join(';'),
+      ['Colchao_Comercial_Aplicado', cushionDesc].join(';'),
+      ['Colchao_Liquido_Real', fmtPct(plan.liquidCushionPct, 2)].join(';'),
+      ['Arredondamento', 'Metodo de Hamilton (Maiores Restos)'].join(';'),
+      ['Meta_Comercial_Total_BRL', Math.round(plan.grandFat)].join(';'),
+      ['Volume_Total_Unidades', plan.grandQtd].join(';'),
+      [''],
+      [
+        'Filial',
+        'Vendedor',
+        'Regra_Divisao',
+        'Colchao_Pct',
+        'Peso_Senioridade_Config',
+        'Peso_Efetivo_Tratores_Pct',
+        'Peso_Efetivo_Imp_Usad_Pct',
+        'Mes',
+        'Quarter',
+        'Trator_Qtd',
+        'Trator_Fat_BRL',
+        'Implementos_Qtd',
+        'Implementos_Fat_BRL',
+        'Colheitadeira_AutoPropelido_Qtd',
+        'Colheitadeira_AutoPropelido_Fat_BRL',
+        'Maquinas_Usadas_Qtd',
+        'Maquinas_Usadas_Fat_BRL',
+        'Plantadeiras_Qtd',
+        'Colheitadeiras_Qtd',
+        'Total_Qtd',
+        'Faturamento_Total_BRL'
+      ].join(';')
+    ];
+
+    for (const ent of plan.entities) {
+      const bMeta = BRANCH_META[ent.branchCode];
+      const sellerIdx = bMeta ? bMeta.sellers.findIndex(s => s.id === ent.id) : -1;
+      const senWeight = sellerIdx >= 0 ? `${bMeta.sellers[sellerIdx].seniorityWeight}%` : 'Cota_Filial';
+      const effTrat = sellerIdx >= 0
+        ? fmtPct(getEffectiveSellerShares(ent.branchCode, 'TRATORES')[sellerIdx] * 100, 2)
+        : '—';
+      const effHist = sellerIdx >= 0
+        ? fmtPct(getEffectiveSellerShares(ent.branchCode, 'IMPLEMENTOS')[sellerIdx] * 100, 2)
+        : '—';
+
+      for (let m = 0; m < 12; m++) {
+        const qLabel = `Q${Math.floor(m / 3) + 1}`;
+        const tratQ = ent.cats.TRATORES[m];
+        const impQ = ent.cats.IMPLEMENTOS[m];
+        const usaQ = ent.cats.USADAS[m];
+        const plaQ = ent.cats.PLANTADEIRAS[m];
+        const colQ = ent.cats.COLHEITADEIRAS[m];
+        const colhAutoPropQ = colQ + plaQ;
+
+        const tratFat = Math.round(tratQ * ent.tm.TRATORES);
+        const impFat = Math.round(impQ * ent.tm.IMPLEMENTOS);
+        const usaFat = Math.round(usaQ * ent.tm.USADAS);
+        const colhAutoPropFat = Math.round((colQ * ent.tm.COLHEITADEIRAS) + (plaQ * ent.tm.PLANTADEIRAS));
+
+        lines.push([
+          ent.branchShort,
+          ent.name,
+          modelDesc,
+          cushionDesc,
+          senWeight,
+          effTrat,
+          effHist,
+          MONTHS[m],
+          qLabel,
+          tratQ,
+          tratFat,
+          impQ,
+          impFat,
+          colhAutoPropQ,
+          colhAutoPropFat,
+          usaQ,
+          usaFat,
+          plaQ,
+          colQ,
+          ent.monthlyQtd[m],
+          Math.round(ent.monthlyFat[m])
+        ].join(';'));
+      }
+    }
+
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Metas_Apex_2027_Colchao_${state.cushion}pct_${modelCode}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Event Listeners ---
+  document.querySelectorAll('.cushion-btn').forEach(btn => {
+    btn.addEventListener('click', () => setCushion(btn.dataset.cushion));
+  });
+  document.getElementById('customCushion').addEventListener('change', (e) => setCushion(e.target.value));
+  document.getElementById('splitModelSelect').addEventListener('change', (e) => {
+    state.splitModel = e.target.value;
+    renderAll();
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('sellerSelect').addEventListener('change', (e) => {
+    state.selectedSeller = e.target.value;
+    renderMonthlyTable(computePlan(state.cushion));
+  });
+
+  // Initial Render
+  renderAll();
+</script>
+<script id="portfolio-mode">
+/* =====================================================================
+   MODO PORTFÓLIO (camada de exibição) — não altera dados, regras nem
+   cálculos do sistema. Apenas traduz rótulos visíveis para termos
+   universais B2B. Para ver a versão original: abrir com ?original=1
+   ===================================================================== */
+(function () {
+  if (/[?&]original=1/.test(location.search)) return;
+
+  var RULES = [
+    [/Colheitadeira\/AutoPropelido/g, "Linha B / C"],
+    [/Colheitadeiras \+ Plantadeiras \(D-PLAN\)/g, "Linha B + Linha C"],
+    [/Implementos Agrícolas/g, "Acessórios"],
+    [/Tratores Novos(?: \([^)]*\))?/g, "Linha A (Novos)"],
+    [/Linha Seminovos & Usadas/g, "Linha Seminovos"],
+    [/Maquinas usadas/g, "Seminovos"],
+    [/Usadas/g, "Seminovos"], [/usadas/g, "seminovos"], [/USADAS/g, "SEMINOVOS"],
+    [/Agrícolas?/g, ""],
+    // Clientes fictícios (agro -> genéricos)
+    [/FAZENDA HORIZONTE LTDA/g, "CLIENTE ALFA LTDA"],
+    [/AGROPECUARIA VALE VERDE/g, "GRUPO BETA S.A."],
+    [/GRANJA SANTA HELENA/g, "CLIENTE GAMA LTDA"],
+    [/ESTANCIA BOA VISTA/g, "CLIENTE DELTA LTDA"],
+    [/COOPERATIVA SUL GRAOS/g, "GRUPO EPSILON S.A."],
+    [/AGRO SERRANA S\.A\./g, "GRUPO ZETA S.A."],
+    [/FAZENDA RIO CLARO/g, "CLIENTE ETA LTDA"],
+    [/IRMAOS ALMEIDA AGRO/g, "CLIENTE TETA LTDA"],
+    [/PROPRIEDADE CERRADO SUL/g, "CLIENTE IOTA LTDA"],
+    [/AGROPECUARIA MONTE ALTO/g, "GRUPO KAPPA S.A."],
+    [/GRANJA ALVORADA/g, "CLIENTE LAMBDA LTDA"],
+    [/ESTANCIA PRIMAVERA/g, "CLIENTE MI LTDA"],
+    [/\b(FAZENDA|GRANJA|ESTANCIA|AGROPECUARIA|AGRO)\b/g, "CLIENTE"],
+    [/\b(Fazenda|Granja|Estancia|Agropecuaria)\b/g, "Cliente"],
+
+    // Frases específicas primeiro
+    [/\s*\((Grãos|Graos)\)/g, ""],
+    [/\(D-PLAN\)/gi, "(Planejamento)"],
+    [/D-PLAN/g, "Planejamento"],
+    [/Monitoramento de Tratores Reservados/g, "Monitoramento de Itens Reservados"],
+    [/Tratores Reservados/g, "Itens Reservados"],
+    [/da Fábrica/g, "do Fornecedor"],
+    [/da fábrica/g, "do fornecedor"],
+    [/na Fábrica/g, "no Fornecedor"],
+    [/COLHEITADEIRAS \/ PLATAFORMAS/g, "LINHA B / MÓDULOS"],
+    [/TRATORES NOVOS/g, "LINHA A NOVOS"],
+    [/MÁQUINAS USADAS/g, "SEMINOVOS"],
+    [/Máquinas Usadas/g, "Seminovos"],
+    [/Máquina Usada/g, "Seminovo"],
+    [/máquinas usadas/g, "seminovos"],
+    [/\(Somente Novos\)/g, "(Somente Novos)"],
+
+    // Linhas de produto -> Linha A / B / C
+    [/TRATORES/g, "LINHA A"], [/Tratores/g, "Linha A"], [/Trator/g, "Linha A"], [/trator(es)?/g, "linha A"],
+    [/COLHEITADEIRAS?/g, "LINHA B"], [/Colheitadeiras?/g, "Linha B"], [/colheitadeiras?/g, "linha B"],
+    [/PLANTADEIRAS?/g, "LINHA C"], [/Plantadeiras?/g, "Linha C"], [/plantadeiras?/g, "linha C"],
+    [/IMPLEMENTOS/g, "ACESSÓRIOS"], [/Implementos/g, "Acessórios"], [/implementos/g, "acessórios"],
+    [/IMPLEMENTO/g, "ACESSÓRIO"], [/Implemento/g, "Acessório"], [/implemento/g, "acessório"],
+    [/MÁQUINAS/g, "ITENS"], [/Máquinas/g, "Itens"], [/máquinas/g, "itens"], [/Máquina/g, "Item"], [/máquina/g, "item"],
+    [/SEMINOVO(?!S)/g, "SEMINOVO"],
+
+    // Termos operacionais
+    [/MONOBLOCO/g, "LOTE"], [/Monobloco/g, "Lote"], [/monobloco/g, "lote"],
+    [/FÁBRICA/g, "FORNECEDOR"], [/Fábrica/g, "Fornecedor"], [/fábrica/g, "fornecedor"],
+    [/PÁTIO/g, "UNIDADE"], [/PATIO/g, "UNIDADE"], [/Pátio/g, "Unidade"], [/Patio/g, "Unidade"],
+    [/em pátio/g, "em estoque"], [/no pátio/g, "no estoque"], [/pátio/g, "unidade"]
+  ];
+
+  function tr(s) {
+    if (!s || typeof s !== "string") return s;
+    var out = s;
+    for (var i = 0; i < RULES.length; i++) out = out.replace(RULES[i][0], RULES[i][1]);
+    return out;
+  }
+  window.__portfolioTr = tr;
+
+  /* ---- DOM: nós de texto e atributos visíveis (valores de inputs NÃO são alterados) ---- */
+  var ATTRS = ["placeholder", "title", "aria-label"];
+  function fixNode(n) {
+    if (n.nodeType === 3) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p === "SCRIPT" || p === "STYLE" || p === "TEXTAREA") return;
+      var t = tr(n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    } else if (n.nodeType === 1) {
+      if (n.nodeName === "SCRIPT" || n.nodeName === "STYLE") return;
+      ATTRS.forEach(function (a) {
+        var v = n.getAttribute(a);
+        if (v) { var t = tr(v); if (t !== v) n.setAttribute(a, t); }
+      });
+      for (var c = n.firstChild; c; c = c.nextSibling) fixNode(c);
+    }
+  }
+  var busy = false;
+  function start() {
+    document.title = tr(document.title);
+    fixNode(document.body);
+    new MutationObserver(function (muts) {
+      if (busy) return; busy = true;
+      muts.forEach(function (m) {
+        if (m.type === "characterData") fixNode(m.target);
+        else if (m.type === "attributes") fixNode(m.target);
+        else m.addedNodes.forEach(fixNode);
+      });
+      busy = false;
+    }).observe(document.body, { childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+
+  /* ---- Gráficos (Chart.js desenha em canvas, então traduz-se a config) ---- */
+  function deep(o) {
+    if (Array.isArray(o)) { for (var i = 0; i < o.length; i++) o[i] = typeof o[i] === "string" ? tr(o[i]) : (deep(o[i]), o[i]); }
+    else if (o && typeof o === "object") {
+      ["labels", "label", "text"].forEach(function (k) {
+        if (typeof o[k] === "string") o[k] = tr(o[k]);
+      });
+      Object.keys(o).forEach(function (k) {
+        if (o[k] && typeof o[k] === "object" && k !== "data" || k === "labels" || k === "datasets") deep(o[k]);
+      });
+    }
+  }
+  if (window.Chart && !window.Chart.__pm) {
+    var Orig = window.Chart;
+    var P = new Proxy(Orig, { construct: function (t, args) {
+      try { if (args[1]) { deep(args[1].data); deep(args[1].options); } } catch (e) {}
+      return Reflect.construct(t, args);
+    }});
+    P.__pm = true; window.Chart = P;
+  }
+
+  /* ---- Mês de referência: abre no último mês que tem faturamento (evita telas zeradas) ---- */
+  var origYm = window.getCurrentYearMonth;
+  if (typeof origYm === "function") {
+    window.getCurrentYearMonth = function () {
+      try {
+        if (window.state && Array.isArray(state.csvOrders)) {
+          var cur = origYm();
+          var months = state.csvOrders
+            .filter(function (o) { return o.status === "FATURADO" && o.dataFaturamento; })
+            .map(function (o) { return String(o.dataFaturamento).slice(0, 7); });
+          if (months.length && months.indexOf(cur) === -1) {
+            months.sort(); return months[months.length - 1];
+          }
+        }
+      } catch (e) {}
+      return origYm();
+    };
+  }
+})();
+</script>
+
+</body>
+</html>
