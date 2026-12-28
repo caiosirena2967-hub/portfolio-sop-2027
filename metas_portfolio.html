@@ -36,21 +36,21 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="bg-slate-900 text-white border-b-4 border-[#c8102e] sticky top-0 z-30 shadow-md">
+  <header class="bg-slate-900 text-white border-b-4 border-[#2563EB] sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#c8102e] flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0">
-          MF
+        <div class="w-10 h-10 rounded-lg bg-[#2563EB] flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0">
+          AX
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-bold tracking-tight">Apex Industrial — Planejamento Comercial &amp; S&amp;OP 2027</h1>
-            <span id="dataSourceBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
-              Base V1 Validada (Aguardando CSVs V2)
+            <span id="dataSourceBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              Modo Demo (Portfólio)
             </span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-300 mt-0.5">
-            Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + D-PLAN
+            Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + Piso de Planejamento
           </p>
         </div>
       </div>
@@ -90,19 +90,18 @@
   </header>
 
   <!-- Alert Banner for CSV Import -->
-  <div id="csvBanner" class="bg-amber-50 border-b border-amber-200">
+  <div id="csvBanner" class="bg-slate-100 border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-2.5 text-sm text-amber-950">
-        <span class="mt-0.5 text-amber-600 font-bold text-base">⚠</span>
+      <div class="flex items-start gap-2.5 text-sm text-slate-800">
+        <span class="mt-0.5 text-blue-600 font-bold text-base">●</span>
         <div>
-          <strong class="font-semibold">Os 3 CSVs anexados no chat chegaram vazios:</strong>
-          os números abaixo estão rodando sobre a <strong>Linha de Base V1 validada</strong> (R$ 36.827.000 / 340 un.).
-          Carregue os seus 3 arquivos <code class="bg-amber-100 px-1 rounded text-xs">MAPA DE VENDAS</code> diretamente aqui no navegador para aplicar os novos números imediatamente.
+          <strong class="font-semibold">Modo demonstração (dados fictícios):</strong>
+          base orçamentária inicial de <strong>R$ 29.474.000 / 340 un.</strong> (Base 0%). Importe CSVs por filial ou edite na aba 4 para simular cenários.
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="switchTab('import')" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
-          Importar meus 3 CSVs agora
+        <button onclick="switchTab('import')" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+          Importar CSVs por filial
         </button>
         <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
           Exportar CSV (.csv)
@@ -244,11 +243,11 @@
             <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
               <tr>
                 <th class="py-3 px-4">Filial / Vendedor</th>
-                <th class="py-3 px-2 text-center">Trat. (Share)</th>
-                <th class="py-3 px-2 text-center">Imp.</th>
-                <th class="py-3 px-2 text-center">Usad.</th>
-                <th class="py-3 px-2 text-center">Plant.</th>
-                <th class="py-3 px-2 text-center">Colh.</th>
+                <th class="py-3 px-2 text-center">Linha A (Share)</th>
+                <th class="py-3 px-2 text-center">Acess.</th>
+                <th class="py-3 px-2 text-center">Semin.</th>
+                <th class="py-3 px-2 text-center">Linha C</th>
+                <th class="py-3 px-2 text-center">Linha B</th>
                 <th class="py-3 px-3 text-right">Q1 (Jan–Mar)</th>
                 <th class="py-3 px-3 text-right">Q2 (Abr–Jun)</th>
                 <th class="py-3 px-3 text-right">Q3 (Jul–Set)</th>
@@ -331,12 +330,12 @@
               <tr>
                 <th class="py-3 px-4">Filial</th>
                 <th class="py-3 px-4">Vendedor</th>
-                <th class="py-3 px-3 text-right">Carteira Tratores</th>
-                <th class="py-3 px-3 text-right">Carteira Imp./Usad.</th>
+                <th class="py-3 px-3 text-right">Carteira Linha A</th>
+                <th class="py-3 px-3 text-right">Carteira Acess./Sem.</th>
                 <th class="py-3 px-3 text-center">Senioridade (Editável)</th>
                 <th class="py-3 px-3 text-right">Senior. Norm.</th>
-                <th class="py-3 px-3 text-right">Peso Efetivo Trat.</th>
-                <th class="py-3 px-4 text-right">Peso Efetivo Imp./Usad.</th>
+                <th class="py-3 px-3 text-right">Peso Efet. Linha A</th>
+                <th class="py-3 px-4 text-right">Peso Efet. Acess./Sem.</th>
               </tr>
             </thead>
             <tbody id="seniorityEditorBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
@@ -1005,7 +1004,7 @@
       sub.textContent = 'Distribuição Mista (60% Carteira · 25% Senioridade · 15% Igualitário) · Cobrança Mensal com Compensação Trimestral (Q1–Q4)';
       jumpBtn.classList.remove('hidden');
     } else {
-      sub.textContent = 'Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + D-PLAN';
+      sub.textContent = 'Distribuição Híbrida 70/30 · Cobrança Mensal com Compensação Trimestral (Q1–Q4) · Colchão Integral + Piso de Planejamento';
       jumpBtn.classList.add('hidden');
     }
   }
@@ -1746,8 +1745,8 @@
       badge.textContent = `Parcial: ${n}/3 CSVs Carregados`;
       badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40';
     } else {
-      badge.textContent = 'Base V1 Validada (Aguardando CSVs V2)';
-      badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      badge.textContent = 'Modo Demo (Portfólio)';
+      badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
       banner.classList.remove('hidden');
     }
   }
@@ -1976,7 +1975,10 @@
     [/Implementos Agrícolas/g, "Acessórios"],
     [/Tratores Novos(?: \([^)]*\))?/g, "Linha A (Novos)"],
     [/Linha Seminovos & Usadas/g, "Linha Seminovos"],
+    [/MÁQUINAS USADAS/g, "SEMINOVOS"],
+    [/Máquinas Usadas/g, "Seminovos"],
     [/Maquinas usadas/g, "Seminovos"],
+    [/Itens Seminovos/g, "Seminovos"],
     [/Usadas/g, "Seminovos"], [/usadas/g, "seminovos"], [/USADAS/g, "SEMINOVOS"],
     [/Agrícolas?/g, ""],
     // Clientes fictícios (agro -> genéricos)

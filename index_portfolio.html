@@ -10415,8 +10415,8 @@
         { id: "imp-demo-1", status: "FATURADO", source: "MANUAL", patio: "BR-01 Matriz", patioAtual: "BR-01 Matriz", filialVenda: "BR-01 Matriz", tipoProduto: "IMPLEMENTOS", vendedor: "LUCAS MENDES", cliente: "FAZENDA HORIZONTE LTDA", codigo: "IMP-GR28", modelo: "GRADE ARADORA 28 DISCOS", previsaoFaturamento: isoInMonth(curYear, curMonthIdx, 6), dataFaturamento: isoInMonth(curYear, curMonthIdx, 6), valorVenda: 68500, complemento: 0, bonus: 0, custo: 52000 },
         { id: "imp-demo-2", status: "FATURADO", source: "MANUAL", patio: "BR-02 Norte",  patioAtual: "BR-02 Norte",  filialVenda: "BR-02 Norte",  tipoProduto: "IMPLEMENTOS", vendedor: "CAMILA NUNES", cliente: "AGROPECUARIA VALE VERDE", codigo: "IMP-PV800", modelo: "PULVERIZADOR BARRAS 800L", previsaoFaturamento: isoInMonth(curYear, curMonthIdx, 9), dataFaturamento: isoInMonth(curYear, curMonthIdx, 9), valorVenda: 54000, complemento: 0, bonus: 0, custo: 41200 },
         { id: "imp-demo-3", status: "FATURADO", source: "MANUAL", patio: "BR-03 Serra",  patioAtual: "BR-03 Serra",  filialVenda: "BR-03 Serra",  tipoProduto: "IMPLEMENTOS", vendedor: "EDUARDO LIMA", cliente: "AGRO SERRANA S.A.", codigo: "IMP-SUB7", modelo: "SUBSOLADOR 7 HASTES", previsaoFaturamento: isoInMonth(curYear, Math.max(0, curMonthIdx - 1), 18), dataFaturamento: isoInMonth(curYear, Math.max(0, curMonthIdx - 1), 18), valorVenda: 46800, complemento: 0, bonus: 0, custo: 35600 },
-        { id: "imp-demo-4", status: "PREVISAO_FATURAMENTO", source: "MANUAL", patio: "BR-01 Matriz", patioAtual: "BR-01 Matriz", filialVenda: "BR-01 Matriz", tipoProduto: "IMPLEMENTOS", vendedor: "MARINA ROCHA", cliente: "ESTANCIA BOA VISTA", codigo: "IMP-CAR12", modelo: "CARRETA GRANELEIRA 12T", previsaoFaturamento: isoInMonth(curYear, curMonthIdx, 27), dataFaturamento: "", valorVenda: 92000, complemento: 0, bonus: 0, custo: 71000 },
-        { id: "imp-demo-5", status: "PREVISAO_FATURAMENTO", source: "MANUAL", patio: "BR-02 Norte",  patioAtual: "BR-02 Norte",  filialVenda: "BR-02 Norte",  tipoProduto: "IMPLEMENTOS", vendedor: "RAFAEL COSTA", cliente: "GRANJA ALVORADA", codigo: "IMP-DIS600", modelo: "DISTRIBUIDOR CALCARIO 6T", previsaoFaturamento: isoInMonth(nextMonthYear, nextMonthIdx, 14), dataFaturamento: "", valorVenda: 61500, complemento: 0, bonus: 0, custo: 47000 }
+        { id: "imp-demo-4", status: "PREVISAO_FATURAMENTO", source: "MANUAL", patio: "BR-01 Matriz", patioAtual: "BR-01 Matriz", filialVenda: "BR-01 Matriz", tipoProduto: "IMPLEMENTOS", vendedor: "MARINA ROCHA", cliente: "ESTANCIA BOA VISTA", codigo: "IMP-CAR12", modelo: "ACESSÓRIO MÓDULO 12T", previsaoFaturamento: isoInMonth(curYear, curMonthIdx, 27), dataFaturamento: "", valorVenda: 92000, complemento: 0, bonus: 0, custo: 71000 },
+        { id: "imp-demo-5", status: "PREVISAO_FATURAMENTO", source: "MANUAL", patio: "BR-02 Norte",  patioAtual: "BR-02 Norte",  filialVenda: "BR-02 Norte",  tipoProduto: "IMPLEMENTOS", vendedor: "RAFAEL COSTA", cliente: "GRANJA ALVORADA", codigo: "IMP-DIS600", modelo: "ACESSÓRIO MÓDULO 6T", previsaoFaturamento: isoInMonth(nextMonthYear, nextMonthIdx, 14), dataFaturamento: "", valorVenda: 61500, complemento: 0, bonus: 0, custo: 47000 }
       ];
 
       // 6) Itens Perdidos
@@ -10455,7 +10455,7 @@
       const items = [
         { code: "AX7500-0101",  family: "LHP", classe: "LHP", cost: 192000, stock: 0, incoming: 0, backlog: 0, excessLimit: 6, sales: [2,2,4,5,4,3,2,4,5,4,3,2], billed: new Array(12).fill(0), shipments: [0,0,0,6,5,4,3,3,5,5,4,4], tireCost: 11500, obs: "Linha de entrada — alto giro" },
         { code: "AX10500-0204", family: "5M",  classe: "MHP", cost: 248000, stock: 0, incoming: 0, backlog: 0, excessLimit: 6, sales: [2,3,4,4,4,2,2,4,5,4,3,2], billed: new Array(12).fill(0), shipments: [0,0,0,6,5,4,3,3,5,5,4,4], tireCost: 15200, obs: "Carro-chefe Regional Sul" },
-        { code: "AX13000-0312", family: "5M",  classe: "MHP", cost: 332000, stock: 0, incoming: 0, backlog: 0, excessLimit: 5, sales: [1,2,3,3,3,2,1,3,4,3,2,1], billed: new Array(12).fill(0), shipments: [0,0,0,4,4,3,2,3,4,4,2,2], tireCost: 19800, obs: "Demanda forte em grãos" },
+        { code: "AX13000-0312", family: "5M",  classe: "MHP", cost: 332000, stock: 0, incoming: 0, backlog: 0, excessLimit: 5, sales: [1,2,3,3,3,2,1,3,4,3,2,1], billed: new Array(12).fill(0), shipments: [0,0,0,4,4,3,2,3,4,4,2,2], tireCost: 19800, obs: "Demanda forte na região" },
         { code: "AX17500-0408", family: "HHP", classe: "HHP", cost: 495000, stock: 0, incoming: 0, backlog: 0, excessLimit: 4, sales: [1,1,2,2,2,1,1,2,2,2,1,1], billed: new Array(12).fill(0), shipments: [0,0,0,3,3,2,2,2,2,2,2,2], tireCost: 26500, obs: "Alta potência — crédito moderado" },
         { code: "AX21000-0518", family: "HHP", classe: "HHP", cost: 645000, stock: 0, incoming: 0, backlog: 0, excessLimit: 3, sales: [0,1,1,1,1,1,0,1,2,1,1,0], billed: new Array(12).fill(0), shipments: [0,0,0,2,2,1,1,1,2,2,1,0], tireCost: 32000, obs: "Sob encomenda / D-PLAN" }
       ];
@@ -10826,7 +10826,7 @@
         const isStacked = marketShareChartMode === "stacked";
         const labels = filtered.map(r => {
           const shortArea = r.area.split("—")[0].trim();
-          const shortProd = r.produto === "TRATORES" ? "Trat." : (r.produto === "COLHEITADEIRA" ? "Colh." : "Plant.");
+          const shortProd = r.produto === "TRATORES" ? "Linha A" : (r.produto === "COLHEITADEIRA" ? "Linha B" : "Linha C");
           const firstName = r.vendedor.split(" ")[0];
           return `${firstName} (${shortProd}) • ${shortArea}`;
         });
@@ -10993,6 +10993,7 @@
     [/\(Somente Novos\)/g, "(Somente Novos)"],
 
     // Linhas de produto -> Linha A / B / C
+    [/\(Trat\.\)/g, "(Linha A)"], [/\(Colh\.\)/g, "(Linha B)"], [/\(Plant\.\)/g, "(Linha C)"],
     [/TRATORES/g, "LINHA A"], [/Tratores/g, "Linha A"], [/Trator/g, "Linha A"], [/trator(es)?/g, "linha A"],
     [/COLHEITADEIRAS?/g, "LINHA B"], [/Colheitadeiras?/g, "Linha B"], [/colheitadeiras?/g, "linha B"],
     [/PLANTADEIRAS?/g, "LINHA C"], [/Plantadeiras?/g, "Linha C"], [/plantadeiras?/g, "linha C"],
@@ -11065,6 +11066,11 @@
   }
   if (window.Chart && !window.Chart.__pm) {
     var Orig = window.Chart;
+    var origUpd = Orig.prototype.update;
+    Orig.prototype.update = function () {
+      try { if (this.data) deep(this.data); if (this.options) deep(this.options); } catch (e) {}
+      return origUpd.apply(this, arguments);
+    };
     var P = new Proxy(Orig, { construct: function (t, args) {
       try { if (args[1]) { deep(args[1].data); deep(args[1].options); } } catch (e) {}
       return Reflect.construct(t, args);
